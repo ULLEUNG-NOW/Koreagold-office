@@ -11,7 +11,7 @@
 |---|---|
 | `index.html` | 사무실 지도 본문 (원본 + 앱 메타 + 서비스워커 등록) |
 | `manifest.json` | 앱 이름·아이콘·standalone 설정 |
-| `icon-192.png` / `icon-512.png` | 홈 화면 아이콘 (크림+골드, 金 모노그램) |
+| `icon-192.png` / `icon-512.png` | 홈 화면 아이콘 (공식 주황 로고 #fe5f01, 마스크 안전 여백 포함) |
 | `sw.js` | 오프라인 캐시 서비스워커 |
 
 ## 올리는 방법 (HTTPS 주소가 있어야 설치됩니다)
@@ -37,5 +37,5 @@
 ## 업데이트할 때
 
 `index.html`만 새 파일로 바꿔 올리면 됩니다. `sw.js`의 `CACHE` 이름
-(`koreagold-jecheon-office-v2`)을 `v3`, `v4`처럼 올려 주면 폰에 남은 옛 화면이
+(`koreagold-jecheon-office-v3`)을 `v4`, `v5`처럼 올려 주면 폰에 남은 옛 화면이
 확실히 새 화면으로 바뀝니다.
