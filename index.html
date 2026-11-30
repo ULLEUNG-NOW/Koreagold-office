@@ -645,13 +645,13 @@ body.bkopen{overflow:hidden}
 /* ---------- 회계실: 판매실 · 매입실 ---------- */
 [hidden]{display:none!important}
 .hgtabs{
-  display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:16px;padding:5px;
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:16px;padding:5px;
   background:#f7f0e2;border:1px solid var(--line);border-radius:15px;
 }
 .hgtab{
   display:inline-flex;align-items:center;justify-content:center;gap:5px;
-  padding:10px 6px;border:1px solid transparent;border-radius:11px;background:transparent;
-  font-family:inherit;font-size:13px;font-weight:700;color:#7a6a50;cursor:pointer;
+  padding:10px 4px;border:1px solid transparent;border-radius:11px;background:transparent;
+  font-family:inherit;font-size:12.4px;font-weight:700;color:#7a6a50;cursor:pointer;
   letter-spacing:-.01em;white-space:nowrap;-webkit-tap-highlight-color:transparent;
   transition:background .18s,color .18s,box-shadow .18s;
 }
@@ -724,6 +724,83 @@ body.bkopen{overflow:hidden}
 }
 .hg-total span{font-size:11.4px;color:#8a7a60;font-variant-numeric:tabular-nums}
 .hg-total b{font-size:13.6px;color:#6b4d17;letter-spacing:-.02em}
+
+/* ---------- 매입실: 손님 리스트 ---------- */
+.buyview{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:12px 0 2px;padding:5px;background:#f7f0e2;border:1px solid var(--line);border-radius:14px}
+.buyview .gh-chip{width:100%;text-align:center;padding:9px 5px;border-radius:10px;font-size:12.4px}
+.cust-in{
+  flex:1 1 auto;min-width:0;padding:9px 11px;font-family:inherit;font-size:12.8px;
+  color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:11px;
+}
+.cust-in:focus{outline:none;border-color:#d4b276;box-shadow:0 0 0 3px rgba(196,151,74,.16)}
+.cust-item{min-width:0}
+.cust-row{
+  display:flex;align-items:center;gap:9px;width:100%;padding:10px 11px;
+  border:1px solid var(--line-2);border-radius:13px;background:#fffefb;font-family:inherit;
+  text-align:left;cursor:pointer;transition:background .16s,border-color .16s;min-width:0;
+  -webkit-tap-highlight-color:transparent;
+}
+.cust-row:hover{background:#fff9ec;border-color:#e3cfa6}
+.cust-row[aria-expanded="true"]{background:#fffaf0;border-color:#dcbb7c}
+.cust-av{
+  flex:0 0 auto;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;
+  font-size:12.4px;font-weight:800;color:#7a5b18;background:linear-gradient(145deg,#fbf1d9,#f0dfb8);
+}
+.cust-main{flex:1;min-width:0}
+.cust-main b{display:block;font-size:13.2px;font-weight:700;color:#3d3323;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cust-main small{display:block;margin-top:1px;font-size:10.8px;color:#a0917a;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cust-v{flex:0 0 auto;text-align:right;min-width:0}
+.cust-v b{display:block;font-size:12.8px;font-weight:800;color:#6b4d17;font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap}
+.cust-v small{display:block;margin-top:1px;font-size:10.2px;color:#a0917a;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cust-box{margin-top:7px;padding:10px 11px 11px;border:1px solid #efe0c0;border-radius:13px;background:#fffdf7}
+.cust-sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.cust-sum>div{background:#fbf6ea;border:1px solid #f3e9d5;border-radius:9px;padding:6px 2px;text-align:center;min-width:0}
+.cust-sum b{display:block;font-size:11.6px;color:#3f3524;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;line-height:1.3;letter-spacing:-.02em}
+.cust-sum small{display:block;margin-top:1px;font-size:9.4px;color:#a3937a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cust-box .gh-card{margin-top:7px}
+
+/* ---------- 회계실: 월별 합산 마진 ---------- */
+.mth-hero{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:2px}
+.mth-col{min-width:0;padding:11px 11px 10px;border-radius:14px;border:1px solid #efe0c0;background:linear-gradient(180deg,#fffdf7,#fdf6ea)}
+.mth-col.now{background:linear-gradient(180deg,#fdf6e4,#f9edcd);border-color:#e6cf9e}
+.mth-col span{display:block;font-size:10.6px;color:#8a7a60;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mth-col b{display:block;margin-top:3px;font-size:16.5px;font-weight:800;color:#6b4d17;letter-spacing:-.03em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;line-height:1.22}
+.mth-col.now b{color:#5e4310}
+.mth-col small{display:block;margin-top:3px;font-size:10.2px;color:#a3937a;line-height:1.4;font-variant-numeric:tabular-nums}
+.mth-delta{
+  display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  margin-top:7px;padding:8px 11px;border-radius:11px;background:#fbf3e2;border:1px solid #efe0c0;
+  font-size:11.8px;color:#8a7a60;
+}
+.mth-delta b{font-size:12.8px;color:#6b4d17;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.mth-delta b[data-pos="1"]{color:#2f7a5c}
+.mth-delta b[data-pos="-1"]{color:#b4453c}
+.mth-cells{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:9px}
+.mth-card{border:1px solid var(--line-2);border-radius:14px;background:#fffefb;padding:11px 12px;min-width:0}
+.mth-head{
+  display:flex;align-items:center;gap:8px;width:100%;padding:0;border:0;background:transparent;
+  font-family:inherit;text-align:left;cursor:pointer;min-width:0;-webkit-tap-highlight-color:transparent;
+}
+.mth-l{flex:1;min-width:0}
+.mth-l b{display:block;font-size:13.2px;font-weight:700;color:#3d3323;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mth-l small{display:block;margin-top:1px;font-size:11px;color:#a0917a;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mth-r{flex:0 0 auto;text-align:right}
+.mth-r b{display:block;font-size:14.4px;font-weight:800;color:#6b4d17;font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap}
+.mth-r small{display:block;margin-top:1px;font-size:10px;color:#a3937a;white-space:nowrap}
+.mth-bar{height:5px;border-radius:99px;background:#f3e9d5;margin-top:8px;overflow:hidden}
+.mth-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#f0d597,#c99a2e)}
+.mth-days{display:grid;gap:3px;margin-top:9px;padding-top:8px;border-top:1px dashed #e8dcc4}
+.mth-day{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:7px;align-items:baseline;font-size:11.4px;color:#6d5b3d;font-variant-numeric:tabular-nums}
+.mth-day>span{font-weight:700;color:#6d5b3d;white-space:nowrap}
+.mth-day i{font-style:normal;font-size:10.2px;font-weight:500;color:#a08f74}
+.mth-day em{font-style:normal;font-size:10.8px;color:#8a7a60;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mth-day b{font-weight:700;color:#3f3524;white-space:nowrap}
+.mth-sum{
+  display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  margin-top:2px;padding:10px 12px;border-radius:12px;background:#f9f3e6;border:1px solid #efe2c8;
+  font-size:12px;color:#6d5b3d;
+}
+.mth-sum b{font-size:14px;color:#6b4d17;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 
 /* 이익 미리보기 */
 .bprev{border:1px solid #efe0c0;border-radius:14px;background:linear-gradient(180deg,#fffdf7,#fdf7ea);padding:10px 12px;margin-top:3px}
@@ -1154,7 +1231,10 @@ if (!Array.isArray(BUYS)) BUYS = [];
 BUYS = BUYS.filter(r => r && typeof r === 'object' && r.id && r.date);
 const saveSales = () => store.set(SALES_KEY, SALES);
 const saveBuys = () => store.set(BUYS_KEY, BUYS);
-const HG = { tab: 'sales', pay: '카드', saleFilter: 'all', buyFilter: 'all', saleDel: null, buyDel: null };
+const HG = {
+  tab: 'sales', pay: '카드', saleFilter: 'all', buyFilter: 'all', saleDel: null, buyDel: null,
+  buyView: 'date', custOpen: '', custQ: '', mthSel: '', mthOpen: ''
+};
 const BUYF = { photo: '' };
 
 /* ---------------- 상담실 주문·수리 (localStorage kgj.sangdam.orders) ---------------- */
@@ -1525,6 +1605,7 @@ function gjInnerHTML() {
   <section class="block">
     <div class="btnrow">
       <button class="btn" type="button" data-act="gj-goto-hoegye">회계실 매입실 열기</button>
+      <button class="btn" type="button" data-act="gj-cust">👤 손님별 매입 목록</button>
       <button class="btn" type="button" data-act="gj-lock">🔒 바로 잠금</button>
     </div>
     <details class="details">
@@ -2029,11 +2110,11 @@ function viewHongbo() {
 }
 
 function viewHoegye() {
-  const tab = HG.tab === 'buy' ? 'buy' : 'sales';
+  const tab = (HG.tab === 'buy' || HG.tab === 'month') ? HG.tab : 'sales';
   return `
   <div class="lead">
     <p class="big">판매 · 매입 정산</p>
-    <p class="sub">판매는 제품·판매금액·결제수단으로 매일 남기고, 매입은 고객 매입금액과 앱 판매금액만 넣으면 매매차익·제천점 수수료 이익·이익률까지 바로 계산됩니다.</p>
+    <p class="sub">판매는 제품·판매금액·결제수단으로 매일 남기고, 매입은 고객 매입금액과 앱 판매금액만 넣으면 매매차익·제천점 수수료 이익·이익률까지 바로 계산됩니다. 월별 마진 탭에서는 달마다 합산한 마진을 봅니다.</p>
   </div>
 
   <section class="block">
@@ -2048,6 +2129,7 @@ function viewHoegye() {
   <div class="hgtabs" role="tablist" aria-label="회계실 탭">
     <button class="hgtab" type="button" role="tab" id="hgtab-sales" aria-selected="${tab === 'sales' ? 'true' : 'false'}" aria-controls="hgpane-sales" data-hgtab="sales">🛍️ 판매실</button>
     <button class="hgtab" type="button" role="tab" id="hgtab-buy" aria-selected="${tab === 'buy' ? 'true' : 'false'}" aria-controls="hgpane-buy" data-hgtab="buy">💰 매입실</button>
+    <button class="hgtab" type="button" role="tab" id="hgtab-month" aria-selected="${tab === 'month' ? 'true' : 'false'}" aria-controls="hgpane-month" data-hgtab="month">📅 월별 마진</button>
   </div>
 
   <div class="hgpane" id="hgpane-sales" role="tabpanel" aria-labelledby="hgtab-sales"${tab === 'sales' ? '' : ' hidden'}>
@@ -2055,6 +2137,9 @@ function viewHoegye() {
   </div>
   <div class="hgpane" id="hgpane-buy" role="tabpanel" aria-labelledby="hgtab-buy"${tab === 'buy' ? '' : ' hidden'}>
     ${hoegyeBuyHTML()}
+  </div>
+  <div class="hgpane" id="hgpane-month" role="tabpanel" aria-labelledby="hgtab-month"${tab === 'month' ? '' : ' hidden'}>
+    ${hoegyeMonthHTML()}
   </div>
 
   ${hoegyeLegacyHTML()}`;
@@ -2753,12 +2838,43 @@ function hoegyeBuyHTML() {
   </section>
 
   <section class="block">
-    <h3><span>날짜별 매입 정산</span><em class="count" id="buyCount"></em></h3>
-    <div class="gh-filter">
-      <button class="gh-chip" type="button" data-bf="all" aria-pressed="${HG.buyFilter === 'all' ? 'true' : 'false'}">전체</button>
-      <select id="buyDateFilter" aria-label="매입 날짜로 보기"><option value="">날짜 선택</option></select>
+    <h3><span>매입 목록</span><em class="count" id="buyCount"></em></h3>
+    <div class="buyview" role="group" aria-label="매입 목록 보기">
+      <button class="gh-chip" type="button" data-bv="date" aria-pressed="${HG.buyView === 'cust' ? 'false' : 'true'}">📅 날짜별</button>
+      <button class="gh-chip" type="button" data-bv="cust" aria-pressed="${HG.buyView === 'cust' ? 'true' : 'false'}">👤 손님 리스트</button>
     </div>
-    <div class="gh-list" id="buyList"></div>
+    <div id="buyDatePane"${HG.buyView === 'cust' ? ' hidden' : ''}>
+      <div class="gh-filter">
+        <button class="gh-chip" type="button" data-bf="all" aria-pressed="${HG.buyFilter === 'all' ? 'true' : 'false'}">전체</button>
+        <select id="buyDateFilter" aria-label="매입 날짜로 보기"><option value="">날짜 선택</option></select>
+      </div>
+      <div class="gh-list" id="buyList"></div>
+    </div>
+    <div id="buyCustPane"${HG.buyView === 'cust' ? '' : ' hidden'}>
+      <div class="gh-filter">
+        <input id="buyCustQ" class="cust-in" type="search" value="${esc(HG.custQ)}" placeholder="손님 이름 · 연락처로 찾기" autocomplete="off" aria-label="손님 검색">
+      </div>
+      <div class="gh-list" id="buyCustList"></div>
+    </div>
+  </section>`;
+}
+
+function hoegyeMonthHTML() {
+  return `
+  <section class="block">
+    <h3><span>월 마진 요약</span><em class="count" id="mthNowBadge"></em></h3>
+    <div id="mthHero"></div>
+    <div class="mth-cells" id="mthNowCells"></div>
+    <p class="note">총이익 = 매매차익 + 제천점 수수료 이익(1.5%). 판매 매출은 결제금액 합계로 따로 표시합니다.</p>
+  </section>
+
+  <section class="block">
+    <h3><span>월별 합산 마진기록</span><em class="count" id="mthCount"></em></h3>
+    <div class="gh-filter">
+      <select id="mthSelect" aria-label="월 선택"><option value="">전체 보기</option></select>
+    </div>
+    <div class="gh-list" id="mthList"></div>
+    <p class="note">매입실·판매실에 저장한 기록을 달마다 자동으로 합산합니다. 월을 고르면 그 달의 날짜별 마진과 전월 비교를 보여 줍니다.</p>
   </section>`;
 }
 
@@ -2962,11 +3078,270 @@ function renderBuyPreview() {
   set('#buyRate', (hasPay && hasFin && c.pay > 0) ? c.rate.toFixed(2) + '%' : '—');
 }
 
+/* ---- 매입실: 손님별 매입 리스트 ---- */
+function buyCustGroups() {
+  const map = {}, order = [];
+  BUYS.forEach(r => {
+    const key = String(r.name || '').trim() || '(이름 없음)';
+    let g = map[key];
+    if (!g) {
+      g = map[key] = { key: key, name: key, recs: [], phone: '', acct: '', last: '', n: 0, w: 0, pay: 0, total: 0, rate: 0 };
+      order.push(key);
+    }
+    g.recs.push(r);
+    if (!g.phone && r.phone) g.phone = r.phone;
+    if (!g.acct && r.acct) g.acct = r.acct;
+    if (!g.last || String(r.date) > g.last) g.last = r.date;
+    const c = buyCalc(r);
+    g.n += 1;
+    g.w += c.w;
+    g.pay += c.pay;
+    g.total += c.total;
+  });
+  const list = order.map(k => map[k]);
+  list.forEach(g => {
+    g.rate = g.pay > 0 ? (g.total / g.pay * 100) : 0;
+    g.recs.sort(hgSortRecs);
+  });
+  list.sort((a, b) => (a.last === b.last ? (b.total - a.total) : (a.last < b.last ? 1 : -1)));
+  return list;
+}
+
+function buyCustRow(g, open) {
+  const initial = g.name === '(이름 없음)' ? '?' : g.name.slice(0, 1);
+  return `<button class="cust-row" type="button" data-act="cust-open" data-k="${esc(g.key)}" aria-expanded="${open ? 'true' : 'false'}">
+    <span class="cust-av" aria-hidden="true">${esc(initial)}</span>
+    <span class="cust-main">
+      <b>${esc(g.name)}</b>
+      <small>${g.n}건 · 최근 ${esc(hgDateKey(g.last) || '—')}${g.phone ? ' · ' + esc(g.phone) : ''}</small>
+    </span>
+    <span class="cust-v">
+      <b>${KRW(g.total)}원</b>
+      <small>${g.w > 0 ? esc(trimNum(g.w, 3) + 'g · ' + trimNum(g.w / 3.75, 3) + '돈') : '중량 없음'}</small>
+    </span>
+  </button>`;
+}
+
+function buyCustDetail(g) {
+  return `<div class="cust-box">
+    <div class="cust-sum">
+      <div><b>${g.n}건</b><small>거래</small></div>
+      <div><b>${KRW(g.pay)}</b><small>총 매입금액</small></div>
+      <div><b>${KRW(g.total)}</b><small>총이익</small></div>
+      <div><b>${g.rate.toFixed(2)}%</b><small>평균 이익률</small></div>
+    </div>
+    ${g.recs.map(buyCard).join('')}
+  </div>`;
+}
+
+function renderBuyCusts() {
+  const list = $('#buyCustList');
+  if (!list) return;
+  const groups = buyCustGroups();
+  if (!groups.length) {
+    list.innerHTML = '<p class="empty">아직 저장된 매입 기록이 없습니다. 위에서 오늘 매입을 계산해 저장하면 손님별로 모아 보여 드립니다.</p>';
+    return;
+  }
+  const q = String(HG.custQ || '').trim().toLowerCase();
+  const shown = q
+    ? groups.filter(g => (g.name + ' ' + g.phone + ' ' + g.acct).toLowerCase().indexOf(q) >= 0)
+    : groups;
+  if (!shown.length) {
+    list.innerHTML = '<p class="empty">“' + esc(HG.custQ) + '”에 맞는 손님이 없습니다.</p>';
+    return;
+  }
+  list.innerHTML = shown.map(g => {
+    const open = HG.custOpen === g.key;
+    return '<div class="cust-item">' + buyCustRow(g, open) + (open ? buyCustDetail(g) : '') + '</div>';
+  }).join('');
+}
+
+function renderBuyViews() {
+  const view = HG.buyView === 'cust' ? 'cust' : 'date';
+  const dp = $('#buyDatePane'), cp = $('#buyCustPane');
+  if (dp) dp.hidden = view !== 'date';
+  if (cp) cp.hidden = view !== 'cust';
+  $$('[data-bv]').forEach(b => b.setAttribute('aria-pressed', b.dataset.bv === view ? 'true' : 'false'));
+  const cnt = $('#buyCount');
+  if (view === 'cust') {
+    renderBuyCusts();
+    if (cnt) {
+      const n = buyCustGroups().length;
+      cnt.textContent = n ? n + '명 · ' + BUYS.length + '건' : '';
+    }
+  } else {
+    renderBuys();
+    if (cnt) cnt.textContent = BUYS.length ? BUYS.length + '건' : '';
+  }
+}
+
+/* ---- 회계실: 월별 합산 마진 ---- */
+function mthKey(date) {
+  const m = /^(\d{4})-(\d{2})/.exec(String(date || ''));
+  return m ? m[1] + '-' + m[2] : '';
+}
+
+function mthLabel(m) {
+  const x = /^(\d{4})-(\d{2})$/.exec(String(m || ''));
+  return x ? x[1] + '년 ' + Number(x[2]) + '월' : String(m || '');
+}
+
+function mthPrevKey(m) {
+  const x = /^(\d{4})-(\d{2})$/.exec(String(m || ''));
+  if (!x) return '';
+  const y = Number(x[1]), mo = Number(x[2]);
+  return mo <= 1 ? (y - 1) + '-12' : y + '-' + pad2(mo - 1);
+}
+
+function mthStats(m) {
+  const buys = BUYS.filter(r => mthKey(r.date) === m);
+  const sales = SALES.filter(r => mthKey(r.date) === m);
+  let pay = 0, profit = 0, fee = 0, total = 0, w = 0;
+  buys.forEach(r => {
+    const c = buyCalc(r);
+    pay += c.pay; profit += c.profit; fee += c.fee; total += c.total; w += c.w;
+  });
+  const st = saleTotals(sales);
+  return {
+    m: m, n: buys.length, saleN: sales.length, w: w,
+    pay: pay, profit: profit, fee: fee, total: total,
+    rate: pay > 0 ? (total / pay * 100) : 0,
+    saleSum: st.all
+  };
+}
+
+function mthAll() {
+  const set = {};
+  BUYS.forEach(r => { const m = mthKey(r.date); if (m) set[m] = 1; });
+  SALES.forEach(r => { const m = mthKey(r.date); if (m) set[m] = 1; });
+  return Object.keys(set).sort().reverse().map(mthStats);
+}
+
+function mthDayRows(m) {
+  const buys = {}, sales = {};
+  BUYS.forEach(r => {
+    if (mthKey(r.date) !== m) return;
+    const d = buys[r.date] || (buys[r.date] = { n: 0, total: 0 });
+    d.n += 1;
+    d.total += buyCalc(r).total;
+  });
+  SALES.forEach(r => {
+    if (mthKey(r.date) !== m) return;
+    sales[r.date] = (sales[r.date] || 0) + toNum(r.amount);
+  });
+  const dates = {};
+  Object.keys(buys).forEach(d => { dates[d] = 1; });
+  Object.keys(sales).forEach(d => { dates[d] = 1; });
+  return Object.keys(dates).sort().reverse().map(d => ({
+    d: d,
+    n: buys[d] ? buys[d].n : 0,
+    total: buys[d] ? buys[d].total : 0,
+    sale: sales[d] || 0
+  }));
+}
+
+function mthDeltaHTML(cur, prev) {
+  const d = cur - prev;
+  const sign = d > 0 ? '+' : '';
+  const pct = prev > 0 ? (d / prev * 100) : null;
+  const pos = d > 0 ? '1' : (d < 0 ? '-1' : '0');
+  return `<div class="mth-delta"><span>지난 달 대비</span><b data-pos="${pos}">${sign}${KRW(d)}원${pct == null ? '' : ' (' + sign + pct.toFixed(1) + '%)'}</b></div>`;
+}
+
+function renderMthHero(focus, months) {
+  const box = $('#mthHero'), cells = $('#mthNowCells'), badge = $('#mthNowBadge');
+  const byKey = {};
+  months.forEach(x => { byKey[x.m] = x; });
+  const cur = byKey[focus] || mthStats(focus);
+  const prevKey = mthPrevKey(focus);
+  const prev = byKey[prevKey] || { m: prevKey, n: 0, saleN: 0, w: 0, pay: 0, profit: 0, fee: 0, total: 0, rate: 0, saleSum: 0 };
+  if (badge) badge.textContent = mthLabel(focus) + ' 기준';
+  if (box) {
+    box.innerHTML = `<div class="mth-hero">
+      <div class="mth-col now">
+        <span>${esc(mthLabel(focus))} 총이익</span>
+        <b>${KRW(cur.total)}원</b>
+        <small>매입 ${cur.n}건 · 판매 ${cur.saleN}건</small>
+      </div>
+      <div class="mth-col">
+        <span>${esc(mthLabel(prevKey))} 총이익</span>
+        <b>${KRW(prev.total)}원</b>
+        <small>매입 ${prev.n}건</small>
+      </div>
+    </div>${mthDeltaHTML(cur.total, prev.total)}`;
+  }
+  if (cells) {
+    cells.innerHTML = `
+      <div class="gh-cell"><b>${cur.n}건</b><small>매입 건수</small></div>
+      <div class="gh-cell"><b>${KRW(cur.pay)}</b><small>매입금액</small></div>
+      <div class="gh-cell"><b>${KRW(cur.saleSum)}</b><small>판매 매출</small></div>
+      <div class="gh-cell"><b>${cur.rate.toFixed(2)}%</b><small>평균 이익률</small></div>`;
+  }
+}
+
+function mthCardHTML(st, maxTotal) {
+  const open = HG.mthOpen === st.m;
+  const pct = maxTotal > 0 ? Math.max(3, Math.round(st.total / maxTotal * 100)) : 0;
+  const days = open ? mthDayRows(st.m) : [];
+  return `<article class="mth-card">
+    <button class="mth-head" type="button" data-act="mth-open" data-m="${esc(st.m)}" aria-expanded="${open ? 'true' : 'false'}">
+      <span class="mth-l"><b>${esc(mthLabel(st.m))}</b><small>매입 ${st.n}건 · 판매 ${st.saleN}건${st.w > 0 ? ' · ' + esc(trimNum(st.w, 3) + 'g') : ''}</small></span>
+      <span class="mth-r"><b>${KRW(st.total)}원</b><small>총이익</small></span>
+    </button>
+    <div class="mth-bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+    <div class="mth-cells">
+      <div class="gh-cell"><b>${KRW(st.pay)}</b><small>매입금액</small></div>
+      <div class="gh-cell"><b>${KRW(st.saleSum)}</b><small>판매 매출</small></div>
+      <div class="gh-cell"><b>${KRW(st.profit)}</b><small>매매차익</small></div>
+      <div class="gh-cell"><b>${KRW(st.fee)}</b><small>수수료 이익</small></div>
+    </div>
+    ${open ? (days.length
+      ? `<div class="mth-days">${days.map(d => `<div class="mth-day">
+          <span>${esc(hgDateKey(d.d))} <i>${esc(ghDayName(d.d).charAt(0))}</i></span>
+          <em>${[d.n > 0 ? '매입 ' + d.n + '건' : '', d.sale > 0 ? '판매 ' + KRW(d.sale) + '원' : ''].filter(Boolean).join(' · ') || '기록'}</em>
+          <b>${d.total > 0 ? KRW(d.total) + '원' : '—'}</b>
+        </div>`).join('')}</div>`
+      : '<p class="note">이 달에 남긴 날짜별 기록이 없습니다.</p>')
+    : ''}
+  </article>`;
+}
+
+function renderMonths() {
+  const list = $('#mthList');
+  if (!list) return;
+  const months = mthAll();
+  const keys = months.map(x => x.m);
+  const picked = (HG.mthSel && keys.indexOf(HG.mthSel) >= 0) ? HG.mthSel : '';
+  const sel = $('#mthSelect');
+  if (sel) {
+    sel.innerHTML = '<option value="">전체 보기</option>'
+      + months.map(x => `<option value="${esc(x.m)}">${esc(mthLabel(x.m))} · ${KRW(x.total)}원</option>`).join('');
+    sel.value = picked;
+  }
+  const nowM = mthKey(todayKey());
+  const focus = picked || (keys.indexOf(nowM) >= 0 ? nowM : (keys[0] || nowM));
+  renderMthHero(focus, months);
+  const totalAll = months.reduce((s, x) => s + x.total, 0);
+  const nAll = months.reduce((s, x) => s + x.n, 0);
+  const cnt = $('#mthCount');
+  if (cnt) cnt.textContent = months.length ? months.length + '개월 · ' + nAll + '건' : '';
+  if (!months.length) {
+    list.innerHTML = '<p class="empty">아직 저장된 매입·판매 기록이 없습니다. 판매실·매입실에서 저장하면 여기에 달마다 합산됩니다.</p>';
+    return;
+  }
+  if (picked && HG.mthOpen !== picked) HG.mthOpen = picked;
+  const shown = picked ? months.filter(x => x.m === picked) : months;
+  const maxTotal = months.reduce((s, x) => Math.max(s, x.total), 0);
+  list.innerHTML = shown.map(x => mthCardHTML(x, maxTotal)).join('')
+    + (picked ? '' : `<div class="mth-sum"><span>전체 ${months.length}개월 · 매입 ${nAll}건</span><b>${KRW(totalAll)}원</b></div>`);
+}
+
 function renderHoegye() {
   renderSales();
-  renderBuys();
+  renderBuyViews();
   renderBuyPreview();
   renderBuyPhotoPrev();
+  renderMonths();
   if ($('#settleList')) renderSettle();
 }
 
@@ -2988,6 +3363,7 @@ function saleSave() {
   amtEl.value = '';
   if (memoEl) memoEl.value = '';
   renderSales();
+  renderMonths();
   toast(ghDateLabel(date) + ' 판매 기록으로 저장했어요.');
   nameEl.focus();
 }
@@ -3030,8 +3406,9 @@ function buySave(opts) {
   if (photoEl) photoEl.value = '';
   renderBuyPhotoPrev();
   if (memoEl) memoEl.value = '';
-  renderBuys();
+  renderBuyViews();
   renderBuyPreview();
+  renderMonths();
   toast(ghDateLabel(date) + ' 매입 정산으로 저장했어요.');
   return true;
 }
@@ -3057,12 +3434,14 @@ function buyCopyText(r) {
 }
 
 function hgSwitchTab(tab) {
-  HG.tab = tab === 'buy' ? 'buy' : 'sales';
+  HG.tab = (tab === 'buy' || tab === 'month') ? tab : 'sales';
   $$('[data-hgtab]').forEach(b => b.setAttribute('aria-selected', b.dataset.hgtab === HG.tab ? 'true' : 'false'));
-  const sp = $('#hgpane-sales'), bp = $('#hgpane-buy');
+  const sp = $('#hgpane-sales'), bp = $('#hgpane-buy'), mp = $('#hgpane-month');
   if (sp) sp.hidden = HG.tab !== 'sales';
   if (bp) bp.hidden = HG.tab !== 'buy';
-  if (HG.tab === 'buy') renderBuyPreview();
+  if (mp) mp.hidden = HG.tab !== 'month';
+  if (HG.tab === 'buy') { renderBuyViews(); renderBuyPreview(); }
+  if (HG.tab === 'month') renderMonths();
 }
 
 /* ---------------- 상담실 ---------------- */
@@ -3187,6 +3566,11 @@ panelBody.addEventListener('input', e => {
     renderBuyPreview();
     return;
   }
+  if (t.id === 'buyCustQ') {
+    HG.custQ = t.value || '';
+    renderBuyCusts();
+    return;
+  }
   if (t.id === 'buyPriceG') {
     const wEl = $('#buyWeight');
     fillFromAppPrice('#buyPriceG', '#buyPre', '#buyFinal', '#buyPriceDon', wEl ? wEl.value : 0);
@@ -3284,6 +3668,12 @@ panelBody.addEventListener('change', e => {
     HG.buyFilter = t.value || 'all';
     HG.buyDel = null;
     renderBuys();
+    return;
+  }
+  if (t.id === 'mthSelect') {
+    HG.mthSel = t.value || '';
+    HG.mthOpen = HG.mthSel;
+    renderMonths();
     return;
   }
   if (t.matches('[data-job]')) {
@@ -3439,6 +3829,7 @@ panelBody.addEventListener('click', e => {
       HG.saleDel = null;
       saveSales();
       renderSales();
+      renderMonths();
       toast('판매 기록을 삭제했어요.');
       return;
     }
@@ -3452,18 +3843,42 @@ panelBody.addEventListener('click', e => {
       const id = act.dataset.id;
       if (HG.buyDel !== id) {
         HG.buyDel = id;
-        renderBuys();
+        renderBuyViews();
         toast('한 번 더 누르면 이 매입 정산을 지웁니다.');
         return;
       }
       BUYS = BUYS.filter(r => r.id !== id);
       HG.buyDel = null;
       saveBuys();
-      renderBuys();
+      renderBuyViews();
+      renderMonths();
       toast('매입 정산을 삭제했어요.');
       return;
     }
-    if (a === 'buy-del-cancel') { HG.buyDel = null; renderBuys(); return; }
+    if (a === 'buy-del-cancel') { HG.buyDel = null; renderBuyViews(); return; }
+    if (a === 'cust-open') {
+      const k = act.dataset.k || '';
+      HG.custOpen = HG.custOpen === k ? '' : k;
+      HG.buyDel = null;
+      renderBuyCusts();
+      return;
+    }
+    if (a === 'mth-open') {
+      const m = act.dataset.m || '';
+      HG.mthOpen = HG.mthOpen === m ? '' : m;
+      renderMonths();
+      return;
+    }
+    if (a === 'gj-cust') {
+      GJ.unlocked = false;
+      GJ.mode = 'guide';
+      HG.tab = 'buy';
+      HG.buyView = 'cust';
+      HG.custOpen = '';
+      HG.custQ = '';
+      openRoom('hoegye');
+      return;
+    }
     if (a === 'gj-lock') {
       GJ.unlocked = false;
       GJ.mode = 'guide';
@@ -3594,6 +4009,14 @@ panelBody.addEventListener('click', e => {
 
   const hgtab = e.target.closest('[data-hgtab]');
   if (hgtab) { hgSwitchTab(hgtab.dataset.hgtab); return; }
+
+  const bv = e.target.closest('[data-bv]');
+  if (bv) {
+    HG.buyView = bv.dataset.bv === 'cust' ? 'cust' : 'date';
+    HG.buyDel = null;
+    renderBuyViews();
+    return;
+  }
 
   const payBtn = e.target.closest('[data-sale-pay]');
   if (payBtn) {
@@ -3745,6 +4168,7 @@ function refreshAllState() {
   ORD.filter = 'all'; ORD.del = null; ORD.photo = ''; ORD.kind = '주문';
   HG.tab = 'sales'; HG.pay = '카드';
   HG.saleFilter = 'all'; HG.buyFilter = 'all'; HG.saleDel = null; HG.buyDel = null;
+  HG.buyView = 'date'; HG.custOpen = ''; HG.custQ = ''; HG.mthSel = ''; HG.mthOpen = '';
   HST.filter = 'all'; HST.open = {}; HST.del = null;
   GJ.mode = 'guide'; GJ.unlocked = false;
   if (currentRoom) openRoom(currentRoom, { silent: true, noFocus: true });

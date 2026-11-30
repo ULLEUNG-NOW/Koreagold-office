@@ -37,5 +37,5 @@
 ## 업데이트할 때
 
 `index.html`만 새 파일로 바꿔 올리면 됩니다. `sw.js`의 `CACHE` 이름
-(`koreagold-jecheon-office-v1`)을 `v2`, `v3`처럼 올려 주면 폰에 남은 옛 화면이
+(`koreagold-jecheon-office-v2`)을 `v3`, `v4`처럼 올려 주면 폰에 남은 옛 화면이
 확실히 새 화면으로 바뀝니다.
