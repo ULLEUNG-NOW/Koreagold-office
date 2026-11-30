@@ -1022,6 +1022,95 @@ body.bkopen{overflow:hidden}
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.001s!important;transition-duration:.06s!important}
 }
+/* ---------- 📰 제천인스타뉴스 : 도면 위 뱃지 핀 ---------- */
+.pin.pin-badge{
+  display:flex;align-items:center;justify-content:center;gap:4px;
+  padding:0 5px;
+  border:1.6px solid transparent;border-radius:999px;
+  background:
+    linear-gradient(160deg,rgba(255,252,246,.95) 0%,rgba(255,238,224,.94) 100%) padding-box,
+    linear-gradient(135deg,#f7c14b 0%,#e8674f 46%,#c2508f 100%) border-box;
+  box-shadow:0 12px 24px -16px rgba(130,60,20,.9), inset 0 1px 0 rgba(255,255,255,.75);
+  color:#8c3d1f;font-weight:800;letter-spacing:-.03em;
+  font-size:clamp(9px,2.15vw,12.5px);line-height:1;
+  white-space:nowrap;overflow:hidden;
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+  z-index:3;
+}
+.pin.pin-badge .pb-ic{font-size:1.02em;line-height:1;flex:0 0 auto}
+.pin.pin-badge .pb-t{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pin.pin-badge:hover,.pin.pin-badge:focus-visible{
+  background:
+    linear-gradient(160deg,#fffdf8 0%,#fff2e4 100%) padding-box,
+    linear-gradient(135deg,#f7c14b 0%,#e8674f 46%,#c2508f 100%) border-box;
+  box-shadow:0 0 0 5px rgba(226,104,93,.16), 0 16px 28px -18px rgba(120,60,10,.85);
+  transform:translateY(-1px) scale(1.02);
+}
+.pin.pin-badge:active{transform:translateY(1px) scale(.985)}
+.pin.pin-badge[aria-current="true"]{
+  background:
+    linear-gradient(160deg,#fff6ea 0%,#ffe8d4 100%) padding-box,
+    linear-gradient(135deg,#f7c14b 0%,#e8674f 46%,#c2508f 100%) border-box;
+  box-shadow:0 0 0 4px rgba(226,104,93,.22), 0 16px 28px -18px rgba(120,60,10,.85);
+}
+.pin.pin-badge.hint::after{border-radius:999px;border-color:rgba(226,104,93,.6)}
+
+/* ---------- 📰 제천인스타뉴스 : 방 화면 ---------- */
+.ins-cells{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.ins-cells .cell{padding:10px 2px}
+.ins-cells .cell b{font-size:15px}
+.ins-cells .cell small{font-size:10.5px;letter-spacing:-.02em}
+.ins-fol{margin-top:2px;padding:13px 13px 12px;border:1px solid var(--line-2);border-radius:14px;background:linear-gradient(160deg,#fffdf8 0%,#fdf5e8 100%)}
+.ins-fol-top{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap}
+.ins-fol-top b{font-size:22px;font-weight:800;letter-spacing:-.035em;font-variant-numeric:tabular-nums;color:#2a2116}
+.ins-fol-top span{font-size:12.5px;font-weight:600;color:#8a7a60}
+.ins-fol-top em{margin-left:auto;font-style:normal;font-size:13.5px;font-weight:800;color:#c2553f;font-variant-numeric:tabular-nums}
+.ins-bar{position:relative;height:10px;margin-top:10px;border-radius:999px;background:#f1e7d4;overflow:hidden;box-shadow:inset 0 1px 2px rgba(120,90,40,.14)}
+.ins-bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#f5c352 0%,#e8674f 55%,#c2508f 100%);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.ins-bar.small{height:6px;margin-top:7px;background:#f4ecdc}
+.ins-bar.small i{background:linear-gradient(90deg,#dcc48c,#c0974a)}
+.ins-fol-sub{margin:9px 0 0;font-size:11.6px;line-height:1.6;color:#9a8b73}
+.ins-fol-sub b{color:#8a5a15;font-weight:700}
+.ins-row{margin-top:8px}
+.ins-row input{flex:1 1 132px}
+.ins-follist{list-style:none;margin:9px 0 0;padding:0;display:grid;gap:5px}
+.ins-follist li{display:flex;align-items:baseline;gap:8px;padding:7px 10px;border:1px solid var(--line-2);border-radius:10px;background:#fffefb;font-size:11.8px}
+.ins-follist li span{color:#8a7a60;font-variant-numeric:tabular-nums}
+.ins-follist li b{margin-left:auto;font-variant-numeric:tabular-nums;font-size:12.5px;letter-spacing:-.02em}
+.ins-follist li em{font-style:normal;font-weight:700;color:#4f7a5c;font-variant-numeric:tabular-nums;min-width:52px;text-align:right}
+.ins-follist li em[data-neg="1"]{color:#b4453c}
+.ins-follist li.empty{display:block;border:0;background:transparent;padding:4px 2px;color:#a5967e;font-size:11.8px}
+.ins-paysel{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ins-paysel .paybtn{font-size:12px;padding:9px 3px;letter-spacing:-.02em}
+.ins-trow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 10px;border:1px solid var(--line-2);border-radius:12px;background:#fffefb}
+.ins-tmain{min-width:0}
+.ins-tmain b{display:block;font-size:12.8px;letter-spacing:-.015em;color:#3d3425}
+.ins-tmain small{display:flex;align-items:center;gap:3px;flex-wrap:wrap;margin-top:3px;font-size:11.3px;color:#9a8b73}
+.ins-tmain i{font-style:normal;font-weight:800;color:#6b4d17;font-variant-numeric:tabular-nums;font-size:12px}
+.hgf .ins-tmain input.ins-goalin{flex:0 0 52px;width:52px;min-width:0;padding:3px 5px;border-radius:7px;font-size:11.5px;text-align:center;font-variant-numeric:tabular-nums;color:#6b4d17}
+.ins-tbtns{display:flex;gap:4px}
+.ins-num{padding:6px 7px;min-width:34px;font-size:11.5px;border-radius:9px}
+.ins-hist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.ins-hrow{padding:9px 11px;border:1px solid var(--line-2);border-radius:11px;background:#fffefb}
+.ins-hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.ins-hd b{font-size:12.4px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.ins-hd em{font-style:normal;font-size:10.8px;font-weight:700;color:#a08f74}
+.ins-hc{display:flex;gap:9px;flex-wrap:wrap;margin-top:3px;font-size:11.3px;color:#8a7a60;font-variant-numeric:tabular-nums}
+.ins-hrow p{margin:5px 0 0;font-size:11.4px;line-height:1.55;color:#9a8b73}
+.ins-hist li.empty{border:0;background:transparent;padding:2px;color:#a5967e;font-size:12px}
+.ins-filter{margin-top:11px}
+.ins-title{font-size:13.5px;line-height:1.42;letter-spacing:-.015em}
+.ins-type{flex:0 0 auto;font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:999px;background:#fdf1e2;color:#a4641f;border:1px solid #f0dcc0;letter-spacing:-.01em}
+.ins-type[data-t="카드뉴스"]{background:#f1f3fb;color:#4d5c8a;border-color:#dee2f0}
+.ins-type[data-t="피드"]{background:#f3f7f1;color:#54724c;border-color:#dfe8da}
+.ins-meta{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin-top:6px;font-size:11.4px;color:#9a8b73;font-variant-numeric:tabular-nums}
+.ins-stage{font-weight:800}
+.ins-stage[data-s="뉴스 수집"]{color:#a07a3a}
+.ins-stage[data-s="영상 제작"]{color:#a4641f}
+.ins-stage[data-s="업로드 완료"]{color:#2f7a5c}
+.ins-src{display:block;margin-top:7px;font-size:11.4px;color:#3a6fb0;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ins-src:hover{text-decoration:underline}
+.ins-memo{margin:6px 0 0;font-size:11.6px;line-height:1.55;color:#8a7a60}
 </style>
 </head>
 <body>
@@ -1088,7 +1177,7 @@ body.bkopen{overflow:hidden}
       <button class="close" id="bkClose" type="button" aria-label="백업 닫기">✕</button>
     </div>
     <div class="bkbody">
-      <p class="bkdesc">감정실·판매실·매입실 기록과 메모를 한 파일로 내려받아 두면, 브라우저를 바꾸거나 기록이 지워졌을 때 되살릴 수 있습니다.</p>
+      <p class="bkdesc">감정실·판매실·매입실·인스타 기록과 메모를 한 파일로 내려받아 두면, 브라우저를 바꾸거나 기록이 지워졌을 때 되살릴 수 있습니다.</p>
       <button class="bkrow" id="bkExport" type="button"><span>📥 전체 백업 내보내기</span><small>.json</small></button>
       <button class="bkrow" id="bkImport" type="button"><span>📤 백업 불러오기</span><small>.json</small></button>
       <input type="file" id="bkFile" accept="application/json,.json" hidden>
@@ -1097,6 +1186,7 @@ body.bkopen{overflow:hidden}
       <button class="bkrow" type="button" data-csv="buys"><span>💰 매입 정산</span><small>CSV · <i id="bkNBuy">0</i>건</small></button>
       <button class="bkrow" type="button" data-csv="orders"><span>📦 주문 · 수리</span><small>CSV · <i id="bkNOrder">0</i>건</small></button>
       <button class="bkrow" type="button" data-csv="gamjeong"><span>🔍 감정 기록</span><small>CSV · <i id="bkNGam">0</i>건</small></button>
+      <button class="bkrow" type="button" data-csv="insta"><span>📰 인스타 업로드</span><small>CSV · <i id="bkNInsta">0</i>건</small></button>
       <div class="bklog" id="bkLog"></div>
     </div>
   </div>
@@ -1254,9 +1344,10 @@ const ROOMS = [
   { id: 'hoegye',   name: '회계실',   icon: '📊', tag: '판매실 · 매입실',  x: 37.78, y: 78.06, w: 16.4, h: 9.5, accent: '#2f6f8a', render: viewHoegye },
   { id: 'hongbo',   name: '홍보실',   icon: '📣', tag: '블로그 · 릴스',    x: 77.47, y: 53.22, w: 16.2, h: 9.5, accent: '#c07c26', render: viewHongbo },
   { id: 'hyeop',    name: '협력업체', icon: '🔗', tag: '김창호 · 제대말',  x: 81.02, y: 25.50, w: 18.0, h: 9.5, accent: '#3a6fb0', render: viewHyeop },
-  { id: 'tangbi',   name: '탕비실',   icon: '☕', tag: '휴식 · 중국어',    x: 47.90, y: 53.19, w: 16.2, h: 9.5, accent: '#96703c', render: viewTangbi }
+  { id: 'tangbi',   name: '탕비실',   icon: '☕', tag: '휴식 · 중국어',    x: 47.90, y: 53.19, w: 16.2, h: 9.5, accent: '#96703c', render: viewTangbi },
+  { id: 'instanews', name: '제천인스타뉴스', icon: '📰', tag: '인스타 · 지역 소식', x: 18.0, y: 24.0, w: 24.0, h: 6.4, accent: '#c2553f', render: viewInstanews, badge: true }
 ];
-const TAB_ORDER = ['daepyo', 'gamjeong', 'sangdam', 'hoegye', 'hongbo', 'hyeop', 'tangbi'];
+const TAB_ORDER = ['daepyo', 'gamjeong', 'sangdam', 'hoegye', 'hongbo', 'instanews', 'hyeop', 'tangbi'];
 const roomById = id => ROOMS.filter(r => r.id === id)[0];
 
 /* ---------------- 고정 데이터 ---------------- */
@@ -2287,6 +2378,402 @@ function viewHyeop() {
 }
 
 /* ============================================================
+   📰 제천인스타뉴스 (@jecheon_instanews) — 인스타 전용 방
+   저장: localStorage kgj.instanews.uploads / .tasks / .followers / .settings
+   ============================================================ */
+const INS_UP_KEY = 'instanews.uploads';
+const INS_TASK_KEY = 'instanews.tasks';
+const INS_FOL_KEY = 'instanews.followers';
+const INS_SET_KEY = 'instanews.settings';
+const INS_STAGES = ['뉴스 수집', '영상 제작', '업로드 완료'];
+const INS_TYPES = ['릴스', '카드뉴스', '피드'];
+const INS_TASK_DEF = { c: 30, f: 30, l: 20, dm: 5 };
+const INS_TASK_NAME = { c: '댓글 작업', f: '팔로우 작업', l: '좋아요 / 소통', dm: '제보 · DM 확인' };
+const INS_GOAL_FOL = 1000;
+const safeUrl = u => {
+  const s = String(u == null ? '' : u).trim();
+  return /^https?:\/\/\S+$/i.test(s) ? s : '';
+};
+const insStage = s => (s === '기획' ? '뉴스 수집' : (s === '제작중' ? '영상 제작' : (INS_STAGES.indexOf(s) >= 0 ? s : '뉴스 수집')));
+
+let INUPLOADS = store.get(INS_UP_KEY, []);
+let INTASKS = store.get(INS_TASK_KEY, {});
+let INFOL = store.get(INS_FOL_KEY, []);
+let INSET = store.get(INS_SET_KEY, { goal: INS_GOAL_FOL });
+
+const INS = { type: '릴스', status: '뉴스 수집', filter: 'all', taskDate: todayKey(), del: null, date: todayKey(), goal: INS_GOAL_FOL };
+
+function reloadIns() {
+  INUPLOADS = store.get(INS_UP_KEY, []);
+  if (!Array.isArray(INUPLOADS)) INUPLOADS = [];
+  INUPLOADS = INUPLOADS.filter(r => r && typeof r === 'object' && r.id).map(r => ({
+    id: String(r.id),
+    date: /^\d{4}-\d{2}-\d{2}$/.test(String(r.date || '')) ? r.date : todayKey(),
+    title: String(r.title || ''),
+    type: INS_TYPES.indexOf(r.type) >= 0 ? r.type : '릴스',
+    status: insStage(r.status),
+    src: String(r.src || r.link || ''),
+    memo: String(r.memo || ''),
+    at: Number(r.at) || 0
+  }));
+
+  INTASKS = store.get(INS_TASK_KEY, {});
+  if (!INTASKS || typeof INTASKS !== 'object' || Array.isArray(INTASKS)) INTASKS = {};
+
+  INFOL = store.get(INS_FOL_KEY, []);
+  if (!Array.isArray(INFOL)) INFOL = [];
+  INFOL = INFOL.filter(r => r && typeof r === 'object' && r.id && r.date).map(r => ({
+    id: String(r.id), date: String(r.date), n: Math.max(0, Math.round(Number(r.n) || 0)), at: Number(r.at) || 0
+  }));
+
+  INSET = store.get(INS_SET_KEY, { goal: INS_GOAL_FOL });
+  if (!INSET || typeof INSET !== 'object') INSET = { goal: INS_GOAL_FOL };
+  if (!(Number(INSET.goal) > 0)) INSET.goal = INS_GOAL_FOL;
+  INS.goal = Number(INSET.goal);
+  INS.filter = 'all';
+  INS.del = null;
+  INS.taskDate = todayKey();
+}
+
+const saveInsUploads = () => store.set(INS_UP_KEY, INUPLOADS);
+const saveInsTasks = () => store.set(INS_TASK_KEY, INTASKS);
+const saveInsFollowers = () => store.set(INS_FOL_KEY, INFOL);
+const saveInsSet = () => store.set(INS_SET_KEY, INSET);
+
+function insT(date) {
+  const k = date || todayKey();
+  let t = INTASKS[k];
+  if (!t || typeof t !== 'object' || Array.isArray(t)) { t = {}; INTASKS[k] = t; }
+  ['c', 'f', 'l', 'dm'].forEach(x => { if (!isFinite(Number(t[x])) || Number(t[x]) < 0) t[x] = 0; });
+  if (typeof t.memo !== 'string') t.memo = '';
+  if (!t.g || typeof t.g !== 'object' || Array.isArray(t.g)) t.g = {};
+  return t;
+}
+const insGoalFol = () => { const g = Number(INSET.goal); return (isFinite(g) && g > 0) ? Math.round(g) : INS_GOAL_FOL; };
+const insTaskGoal = (k, rec) => {
+  const r = rec || insT(INS.taskDate);
+  const v = Number(r.g && r.g[k]);
+  return (isFinite(v) && v >= 0) ? Math.round(v) : INS_TASK_DEF[k];
+};
+const insTaskPct = (v, goal) => (goal > 0 ? Math.min(100, Math.round((Number(v) || 0) / goal * 100)) : 0);
+const insFolSorted = () => INFOL.slice().sort((a, b) => (a.date === b.date ? (a.at - b.at) : (a.date < b.date ? -1 : 1)));
+const insFolNow = () => { const s = insFolSorted(); return s.length ? s[s.length - 1] : null; };
+const insCount = v => new Intl.NumberFormat('ko-KR').format(Number(v) || 0);
+const insShortUrl = u => {
+  const s = safeUrl(u);
+  if (!s) return '';
+  const t = s.replace(/^https?:\/\//i, '');
+  return t.length > 40 ? t.slice(0, 39) + '…' : t;
+};
+
+/* ---------------- 화면 조각 ---------------- */
+function insTaskRow(k) {
+  const t = insT(INS.taskDate);
+  const done = Math.max(0, Number(t[k]) || 0);
+  const goal = insTaskGoal(k, t);
+  return `<div class="ins-trow" data-k="${k}">
+      <div class="ins-tmain">
+        <b>${INS_TASK_NAME[k]}</b>
+        <small>목표 <input class="ins-goalin" type="number" inputmode="numeric" min="0" step="1" value="${goal}" data-ins-goal="${k}" aria-label="${INS_TASK_NAME[k]} 목표"> · 완료 <i data-ins-done="${k}">${done}</i></small>
+        <div class="ins-bar small"><i data-ins-rbar="${k}" style="width:${insTaskPct(done, goal)}%"></i></div>
+      </div>
+      <div class="ins-tbtns">
+        <button class="btn ins-num" type="button" data-ins-task="${k}" data-n="1" aria-label="${INS_TASK_NAME[k]} 1 늘리기">+1</button>
+        <button class="btn ins-num" type="button" data-ins-task="${k}" data-n="5" aria-label="${INS_TASK_NAME[k]} 5 늘리기">+5</button>
+        <button class="btn ins-num" type="button" data-ins-task="${k}" data-n="-1" aria-label="${INS_TASK_NAME[k]} 1 줄이기">−1</button>
+      </div>
+    </div>`;
+}
+
+function insTaskWrapHTML() {
+  const t = insT(INS.taskDate);
+  return `
+      <div class="hgf-row">
+        <label for="insaTaskDate">날짜</label>
+        <input id="insaTaskDate" type="date" value="${esc(INS.taskDate)}" aria-label="작업 날짜">
+      </div>
+      ${insTaskRow('c')}
+      ${insTaskRow('f')}
+      ${insTaskRow('l')}
+      ${insTaskRow('dm')}
+      <p class="hgf-lbl">오늘 작업 메모 <small>어떤 계정·해시태그 위주로 소통했는지</small></p>
+      <textarea class="ta" id="insaTaskMemo" rows="3" placeholder="예: #제천맛집 · #의림지 게시물 12개에 댓글, 지역 계정 8곳 팔로우">${esc(t.memo)}</textarea>`;
+}
+
+function insFilterOptionsHTML() {
+  const dates = {};
+  INUPLOADS.forEach(r => { dates[r.date] = (dates[r.date] || 0) + 1; });
+  const list = Object.keys(dates).sort().reverse();
+  const opt = d => `<option value="${esc(d)}"${INS.filter === d ? ' selected' : ''}>${esc(d)} (${dates[d]}건)</option>`;
+  return `<option value="all"${INS.filter === 'all' ? ' selected' : ''}>전체 날짜</option>` +
+    (dates[todayKey()] ? `<option value="${todayKey()}"${INS.filter === todayKey() ? ' selected' : ''}>오늘 · ${dates[todayKey()]}건</option>` : '') +
+    list.filter(d => d !== todayKey()).map(opt).join('');
+}
+
+function insUploadCard(r) {
+  const st = insStage(r.status);
+  const next = INS_STAGES[(INS_STAGES.indexOf(st) + 1) % INS_STAGES.length];
+  const url = safeUrl(r.src);
+  return `<article class="gh-card ins-card">
+      <div class="gh-top">
+        <b class="ins-title">${esc(r.title)}</b>
+        <span class="ins-type" data-t="${esc(r.type)}">${esc(r.type)}</span>
+      </div>
+      <div class="ins-meta">
+        <span>${esc(r.date)}</span>
+        <span class="ins-stage" data-s="${esc(st)}">${esc(st)}</span>
+      </div>
+      ${url ? `<a class="ins-src" href="${esc(url)}" target="_blank" rel="noopener noreferrer">🔗 ${esc(insShortUrl(r.src))}</a>` : ''}
+      ${r.memo ? `<p class="ins-memo">${esc(r.memo)}</p>` : ''}
+      <div class="gh-btns">
+        <button class="btn" type="button" data-ins-up="cycle" data-id="${esc(r.id)}">${esc(st)} → ${esc(next)}</button>
+        <button class="btn danger" type="button" data-ins-up="del" data-id="${esc(r.id)}">${INS.del === r.id ? '한 번 더 누르면 삭제' : '삭제'}</button>
+      </div>
+    </article>`;
+}
+
+/* ---------------- 그리기 ---------------- */
+function renderInsStats() {
+  const t = insT(todayKey());
+  const setTxt = (sel, v) => { const el = $(sel); if (el) el.textContent = v; };
+  const upToday = INUPLOADS.filter(r => r.date === todayKey() && insStage(r.status) === '업로드 완료').length;
+  setTxt('#insTodayDate', todayKey() + ' 기준');
+  setTxt('#insTodayUp', String(upToday));
+  setTxt('#insTodayCm', String(Math.max(0, Number(t.c) || 0)));
+  setTxt('#insTodayFl', String(Math.max(0, Number(t.f) || 0)));
+
+  const cur = insFolNow();
+  const now = cur ? Math.max(0, Number(cur.n) || 0) : 0;
+  const goal = insGoalFol();
+  const pct = goal > 0 ? Math.min(100, now / goal * 100) : 0;
+  setTxt('#insNowFol', cur ? insCount(now) : '—');
+  setTxt('#insFolNow', (cur ? insCount(now) : '0') + '명');
+  setTxt('#insFolGoal', '/ ' + insCount(goal) + '명');
+  setTxt('#insFolPct', Math.round(pct) + '%');
+  setTxt('#insGoalTag', '목표 ' + insCount(goal) + '명');
+  const bar = $('#insBar');
+  const fill = $('#insBarFill');
+  if (bar) {
+    bar.setAttribute('aria-valuenow', String(Math.round(pct)));
+    bar.setAttribute('aria-valuetext', (cur ? insCount(now) : '0') + '명 / 목표 ' + insCount(goal) + '명 · ' + Math.round(pct) + '%');
+  }
+  if (fill) fill.style.width = pct + '%';
+
+  const dEl = $('#insFolDelta');
+  if (dEl) {
+    const s = insFolSorted();
+    if (!s.length) {
+      dEl.innerHTML = '현재 팔로워 수를 기록하면 <b>목표 ' + insCount(goal) + '명</b>까지의 달성률과 하루 사이 증가분을 함께 보여 줍니다.';
+    } else if (s.length === 1) {
+      dEl.innerHTML = '목표까지 <b>' + insCount(Math.max(0, goal - s[0].n)) + '명</b> 남았어요. 내일 다시 기록하면 하루 증가분을 볼 수 있습니다.';
+    } else {
+      const a = s[s.length - 1], b = s[s.length - 2];
+      const d = a.n - b.n;
+      dEl.innerHTML = '직전 기록(' + esc(b.date.slice(5)) + ' · ' + insCount(b.n) + '명) 대비 <b>' + (d >= 0 ? '+' : '−') + insCount(Math.abs(d)) + '명</b> · 목표까지 <b>' + insCount(Math.max(0, goal - a.n)) + '명</b>';
+    }
+  }
+}
+
+function renderInsFolList() {
+  const el = $('#insFolList');
+  if (!el) return;
+  const s = insFolSorted().reverse().slice(0, 8);
+  if (!s.length) { el.innerHTML = '<li class="empty">아직 팔로워 기록이 없어요.</li>'; return; }
+  el.innerHTML = s.map((r, i) => {
+    const prev = s[i + 1];
+    const d = prev ? r.n - prev.n : 0;
+    return `<li><span>${esc(r.date)}</span><b>${insCount(r.n)}명</b>` +
+      (prev ? `<em data-neg="${d < 0 ? 1 : 0}">${d >= 0 ? '+' : '−'}${insCount(Math.abs(d))}</em>` : '<em>첫 기록</em>') + '</li>';
+  }).join('');
+}
+
+function renderInsUploads() {
+  const sel = $('#insaFilter');
+  if (sel) sel.innerHTML = insFilterOptionsHTML();
+  const el = $('#insUpList');
+  if (!el) return;
+  const cnt = $('#insUpCount');
+  if (cnt) cnt.textContent = INUPLOADS.length ? INUPLOADS.length + '건' : '';
+  let list = INUPLOADS.slice().sort((a, b) => (a.date === b.date ? (b.at - a.at) : (a.date < b.date ? 1 : -1)));
+  if (INS.filter !== 'all') list = list.filter(r => r.date === INS.filter);
+  if (!list.length) {
+    el.innerHTML = '<p class="empty">' + (INS.filter === 'all' ? '아직 기록이 없어요. 오늘 수집한 뉴스부터 남겨 보세요.' : '이 날짜에는 기록이 없어요.') + '</p>';
+    return;
+  }
+  el.innerHTML = list.map(insUploadCard).join('');
+}
+
+function renderInsTasks() {
+  const wrap = $('#insTaskWrap');
+  if (wrap) wrap.innerHTML = insTaskWrapHTML();
+  renderInsTaskHist();
+}
+
+function renderInsTaskHist() {
+  const el = $('#insTaskHist');
+  if (!el) return;
+  const dates = Object.keys(INTASKS).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).filter(d => {
+    const t = INTASKS[d] || {};
+    return ['c', 'f', 'l', 'dm'].some(k => Number(t[k]) > 0) || String(t.memo || '').trim() !== '';
+  }).sort().reverse().slice(0, 7);
+  if (!dates.length) { el.innerHTML = '<li class="empty">아직 작업 이력이 없어요. +1 버튼으로 오늘 작업을 남겨 보세요.</li>'; return; }
+  el.innerHTML = dates.map(d => {
+    const t = INTASKS[d] || {};
+    return `<li class="ins-hrow">
+        <div class="ins-hd"><b>${esc(d)}</b><em>${d === todayKey() ? '오늘' : ''}</em></div>
+        <div class="ins-hc"><span>댓글 ${insCount(t.c)}</span><span>팔로우 ${insCount(t.f)}</span><span>좋아요 ${insCount(t.l)}</span><span>DM ${insCount(t.dm)}</span></div>
+        ${String(t.memo || '').trim() ? `<p>${esc(t.memo)}</p>` : ''}
+      </li>`;
+  }).join('');
+}
+
+function renderInstanewsAll() {
+  renderInsStats();
+  renderInsFolList();
+  renderInsUploads();
+  renderInsTasks();
+}
+
+/* ---------------- 방 화면 ---------------- */
+function viewInstanews() {
+  return `
+  <div class="lead">
+    <p class="big">📰 제천인스타뉴스</p>
+    <p class="sub">제천의 오늘을 30초로 전하는 지역 소식 계정입니다. 매일 지역 뉴스를 모아 영상으로 올리고, 그 기록과 성장 작업을 이 방에 남깁니다.</p>
+  </div>
+
+  <section class="block">
+    <a class="chan" href="https://www.instagram.com/jecheon_instanews/" target="_blank" rel="noopener noreferrer">
+      <span class="cico">📰</span>
+      <span class="ctxt"><b>@jecheon_instanews</b><small>제천인스타뉴스 | 제천 지역 소식 · 제천의 오늘을 30초로</small></span>
+      <span class="go">↗</span>
+    </a>
+    <p class="note">계정을 누르면 인스타그램이 새 창으로 열립니다.</p>
+  </section>
+
+  <section class="block">
+    <h3><span>오늘 현황</span><em class="count" id="insTodayDate"></em></h3>
+    <div class="cells ins-cells">
+      <div class="cell"><b id="insTodayUp">0</b><small>오늘 업로드</small></div>
+      <div class="cell"><b id="insTodayCm">0</b><small>오늘 댓글</small></div>
+      <div class="cell"><b id="insTodayFl">0</b><small>오늘 팔로우</small></div>
+      <div class="cell"><b id="insNowFol">—</b><small>현재 팔로워</small></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h3><span>팔로워 트래킹</span><em class="count" id="insGoalTag">목표 1,000명</em></h3>
+    <div class="ins-fol">
+      <div class="ins-fol-top">
+        <b id="insFolNow">0명</b><span id="insFolGoal">/ 1,000명</span><em id="insFolPct">0%</em>
+      </div>
+      <div class="ins-bar" id="insBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="팔로워 목표 달성률"><i id="insBarFill"></i></div>
+      <p class="ins-fol-sub" id="insFolDelta"></p>
+    </div>
+    <form class="row-form ins-row" data-form="insa-fol" autocomplete="off">
+      <input id="insaFol" type="number" inputmode="numeric" min="0" step="1" placeholder="현재 팔로워 수 (예: 320)" aria-label="현재 팔로워 수">
+      <button class="btn primary" type="submit">기록 저장</button>
+    </form>
+    <form class="row-form ins-row" data-form="insa-goal" autocomplete="off">
+      <input id="insaGoal" type="number" inputmode="numeric" min="1" step="1" value="${insGoalFol()}" aria-label="목표 팔로워 수">
+      <button class="btn" type="submit">목표 수정</button>
+    </form>
+    <ul class="ins-follist" id="insFolList"></ul>
+  </section>
+
+  <section class="block">
+    <h3><span>업로드 기록</span><em class="count" id="insUpCount"></em></h3>
+    <form class="hgf" data-form="insa-upload" autocomplete="off">
+      <div class="hgf-row">
+        <label for="insaDate">날짜</label>
+        <input id="insaDate" type="date" value="${esc(INS.date || todayKey())}" aria-label="업로드 날짜">
+      </div>
+      <input id="insaTitle" type="text" maxlength="60" placeholder="제목 · 주제 (예: 의림지 겨울 풍경 30초)" aria-label="제목">
+      <p class="hgf-lbl">유형</p>
+      <div class="paysel ins-paysel" role="group" aria-label="유형">
+        ${INS_TYPES.map(k => `<button class="paybtn" type="button" data-insa-type="${esc(k)}" aria-pressed="${INS.type === k ? 'true' : 'false'}">${esc(k)}</button>`).join('')}
+      </div>
+      <p class="hgf-lbl">상태 <small>뉴스 수집 → 영상 제작 → 업로드 완료</small></p>
+      <div class="paysel ins-paysel" role="group" aria-label="상태">
+        ${INS_STAGES.map(k => `<button class="paybtn" type="button" data-insa-stage="${esc(k)}" aria-pressed="${INS.status === k ? 'true' : 'false'}">${esc(k)}</button>`).join('')}
+      </div>
+      <input id="insaSrc" type="text" inputmode="url" maxlength="300" placeholder="출처 · 기사 링크 (예: https://…)" aria-label="출처 기사 링크">
+      <input id="insaMemo" type="text" maxlength="80" placeholder="메모 (선택)" aria-label="메모">
+      <button class="btn primary" type="submit">업로드 기록 추가</button>
+    </form>
+    <div class="gh-filter ins-filter">
+      <select id="insaFilter" aria-label="업로드 날짜 필터">${insFilterOptionsHTML()}</select>
+    </div>
+    <div class="gh-list" id="insUpList"></div>
+  </section>
+
+  <section class="block">
+    <h3><span>성장 작업현황</span><em class="count saved" data-badge="insta"></em></h3>
+    <div class="hgf" id="insTaskWrap">${insTaskWrapHTML()}</div>
+  </section>
+
+  <section class="block">
+    <h3><span>최근 작업 이력</span><em class="count">최근 7일</em></h3>
+    <ul class="ins-hist" id="insTaskHist"></ul>
+  </section>`;
+}
+
+/* ---------------- 동작 ---------------- */
+function insUploadSave() {
+  const title = $('#insaTitle');
+  const v = (title && title.value || '').trim();
+  if (!v) { if (title) title.focus(); toast('제목·주제를 적어 주세요.'); return; }
+  const dateEl = $('#insaDate');
+  const d = (dateEl && dateEl.value) || todayKey();
+  const srcEl = $('#insaSrc');
+  let src = (srcEl && srcEl.value || '').trim();
+  if (src && !/^https?:\/\//i.test(src)) src = 'https://' + src.replace(/^\/+/, '');
+  const memoEl = $('#insaMemo');
+  INUPLOADS.unshift({
+    id: uid(), date: d, title: v, type: INS.type, status: INS.status,
+    src: src, memo: (memoEl && memoEl.value || '').trim(), at: Date.now()
+  });
+  saveInsUploads();
+  INS.del = null;
+  INS.filter = 'all';
+  INS.date = d;
+  if (title) title.value = '';
+  if (srcEl) srcEl.value = '';
+  if (memoEl) memoEl.value = '';
+  renderInsUploads();
+  renderInsStats();
+  toast('업로드 기록에 추가했어요 · ' + INS.status);
+}
+
+function insFolSave() {
+  const inp = $('#insaFol');
+  if (!inp) return;
+  const raw = String(inp.value || '').trim();
+  if (raw === '') { inp.focus(); toast('현재 팔로워 수를 적어 주세요.'); return; }
+  const n = Math.max(0, Math.round(toNum(raw)));
+  const d = todayKey();
+  const ex = INFOL.filter(r => r.date === d)[0];
+  if (ex) { ex.n = n; ex.at = Date.now(); }
+  else INFOL.push({ id: uid(), date: d, n: n, at: Date.now() });
+  saveInsFollowers();
+  inp.value = '';
+  renderInsStats();
+  renderInsFolList();
+  toast('팔로워 ' + insCount(n) + '명으로 기록했어요.');
+}
+
+function insGoalSave() {
+  const inp = $('#insaGoal');
+  const n = Math.round(toNum(inp && inp.value));
+  if (!n || n <= 0) { if (inp) inp.focus(); toast('목표를 1명 이상으로 적어 주세요.'); return; }
+  INSET.goal = n;
+  INS.goal = n;
+  saveInsSet();
+  renderInsStats();
+  toast('목표 팔로워를 ' + insCount(n) + '명으로 바꿨어요.');
+}
+
+/* ============================================================
    패널 · 지도
    ============================================================ */
 const panel = $('#panel');
@@ -2297,7 +2784,13 @@ let lastTrigger = null;
 
 function buildPins() {
   const wrap = $('#pins');
-  wrap.innerHTML = ROOMS.map(r => `<button type="button" class="pin" data-room="${r.id}" aria-label="${esc(r.name)} 열기" style="left:${(r.x - r.w / 2).toFixed(2)}%;top:${(r.y - r.h / 2).toFixed(2)}%;width:${r.w}%;height:${r.h}%"></button>`).join('');
+  wrap.innerHTML = ROOMS.map(r => {
+    const box = `left:${(r.x - r.w / 2).toFixed(2)}%;top:${(r.y - r.h / 2).toFixed(2)}%;width:${r.w}%;height:${r.h}%`;
+    if (r.badge) {
+      return `<button type="button" class="pin pin-badge" data-room="${r.id}" aria-label="${esc(r.name)} 열기" style="${box}"><span class="pb-ic" aria-hidden="true">${r.icon}</span><span class="pb-t">${esc(r.name)}</span></button>`;
+    }
+    return `<button type="button" class="pin" data-room="${r.id}" aria-label="${esc(r.name)} 열기" style="${box}"></button>`;
+  }).join('');
   wrap.addEventListener('click', e => {
     const b = e.target.closest('.pin');
     if (!b) return;
@@ -2415,6 +2908,7 @@ function afterRender(id) {
   if (id === 'hoegye') renderHoegye();
   if (id === 'sangdam') { renderPhrases(); renderOrders(); renderOrdPhotoPrev(); }
   if (id === 'tangbi') renderZh();
+  if (id === 'instanews') renderInstanewsAll();
 }
 
 /* ---------------- 대표실 ---------------- */
@@ -4041,6 +4535,119 @@ panelBody.addEventListener('click', e => {
   if (go) { openRoom(go.dataset.goto); return; }
 });
 
+/* ---------------- 📰 제천인스타뉴스 이벤트 (기존 위임 처리 뒤에 붙음) ---------------- */
+panelBody.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'insaTaskMemo') {
+    const rec = insT(INS.taskDate);
+    rec.memo = t.value;
+    clearTimeout(saveTimers.insta);
+    saveTimers.insta = setTimeout(() => { saveInsTasks(); flashBadge('insta'); renderInsTaskHist(); }, 500);
+    return;
+  }
+});
+
+panelBody.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'insaFilter') {
+    INS.filter = t.value || 'all';
+    INS.del = null;
+    renderInsUploads();
+    return;
+  }
+  if (t.id === 'insaTaskDate') {
+    INS.taskDate = /^\d{4}-\d{2}-\d{2}$/.test(t.value) ? t.value : todayKey();
+    renderInsTasks();
+    return;
+  }
+  if (t.hasAttribute && t.hasAttribute('data-ins-goal')) {
+    const k = t.getAttribute('data-ins-goal');
+    const rec = insT(INS.taskDate);
+    const v = Math.max(0, Math.round(toNum(t.value)));
+    rec.g[k] = v;
+    saveInsTasks();
+    const row = t.closest('.ins-trow');
+    const bar = row && row.querySelector('.ins-bar i');
+    if (bar) bar.style.width = insTaskPct(rec[k], insTaskGoal(k, rec)) + '%';
+    renderInsTaskHist();
+    return;
+  }
+});
+
+panelBody.addEventListener('click', e => {
+  const typeBtn = e.target.closest('[data-insa-type]');
+  if (typeBtn) {
+    INS.type = typeBtn.getAttribute('data-insa-type');
+    $$('[data-insa-type]').forEach(b => b.setAttribute('aria-pressed', b === typeBtn ? 'true' : 'false'));
+    return;
+  }
+  const stageBtn = e.target.closest('[data-insa-stage]');
+  if (stageBtn) {
+    INS.status = stageBtn.getAttribute('data-insa-stage');
+    $$('[data-insa-stage]').forEach(b => b.setAttribute('aria-pressed', b === stageBtn ? 'true' : 'false'));
+    return;
+  }
+
+  const taskBtn = e.target.closest('[data-ins-task]');
+  if (taskBtn) {
+    const k = taskBtn.getAttribute('data-ins-task');
+    const n = Number(taskBtn.getAttribute('data-n')) || 0;
+    const rec = insT(INS.taskDate);
+    rec[k] = Math.max(0, (Number(rec[k]) || 0) + n);
+    saveInsTasks();
+    const row = taskBtn.closest('.ins-trow');
+    const doneEl = row && row.querySelector('[data-ins-done="' + k + '"]');
+    const bar = row && row.querySelector('.ins-bar i');
+    if (doneEl) doneEl.textContent = String(rec[k]);
+    if (bar) bar.style.width = insTaskPct(rec[k], insTaskGoal(k, rec)) + '%';
+    if (INS.taskDate === todayKey()) renderInsStats();
+    renderInsTaskHist();
+    return;
+  }
+
+  const upBtn = e.target.closest('[data-ins-up]');
+  if (upBtn) {
+    const id = upBtn.getAttribute('data-id');
+    const mode = upBtn.getAttribute('data-ins-up');
+    if (mode === 'cycle') {
+      const rec = INUPLOADS.filter(x => x.id === id)[0];
+      if (!rec) return;
+      const i = INS_STAGES.indexOf(insStage(rec.status));
+      rec.status = INS_STAGES[(i + 1) % INS_STAGES.length];
+      saveInsUploads();
+      INS.del = null;
+      renderInsUploads();
+      renderInsStats();
+      toast('상태를 “' + rec.status + '”(으)로 바꿨어요.');
+      return;
+    }
+    if (mode === 'del') {
+      if (INS.del !== id) {
+        INS.del = id;
+        renderInsUploads();
+        toast('한 번 더 누르면 이 기록을 지웁니다.');
+        return;
+      }
+      INUPLOADS = INUPLOADS.filter(x => x.id !== id);
+      INS.del = null;
+      saveInsUploads();
+      renderInsUploads();
+      renderInsStats();
+      toast('업로드 기록을 삭제했어요.');
+      return;
+    }
+  }
+});
+
+panelBody.addEventListener('submit', e => {
+  const f = e.target.closest('form[data-form]');
+  if (!f) return;
+  const kind = f.dataset.form;
+  if (kind === 'insa-upload') { e.preventDefault(); insUploadSave(); return; }
+  if (kind === 'insa-fol') { e.preventDefault(); insFolSave(); return; }
+  if (kind === 'insa-goal') { e.preventDefault(); insGoalSave(); return; }
+});
+
 /* ---------------- 백업: 내보내기 · 불러오기 · CSV ---------------- */
 function bkLog(msg, isErr) {
   const el = $('#bkLog');
@@ -4066,6 +4673,7 @@ function bkOpen() {
   setN('#bkNBuy', BUYS.length);
   setN('#bkNGam', HISTORY.length);
   setN('#bkNOrder', ORDERS.length);
+  setN('#bkNInsta', INUPLOADS.length);
   const c = $('#bkClose');
   if (c) setTimeout(() => { try { c.focus(); } catch (e) {} }, 60);
 }
@@ -4166,6 +4774,7 @@ function refreshAllState() {
   if (!Array.isArray(ORDERS)) ORDERS = [];
   ORDERS = ORDERS.filter(r => r && typeof r === 'object' && r.id);
   ORD.filter = 'all'; ORD.del = null; ORD.photo = ''; ORD.kind = '주문';
+  reloadIns();
   HG.tab = 'sales'; HG.pay = '카드';
   HG.saleFilter = 'all'; HG.buyFilter = 'all'; HG.saleDel = null; HG.buyDel = null;
   HG.buyView = 'date'; HG.custOpen = ''; HG.custQ = ''; HG.mthSel = ''; HG.mthOpen = '';
@@ -4233,10 +4842,21 @@ function csvOrderPack() {
   return { rows: rows, count: list.length, label: '주문·수리', name: '한국금거래소제천점_주문수리_' + todayKey() + '.csv' };
 }
 
+function csvInstaPack() {
+  const rows = [['날짜', '유형', '상태', '제목·주제', '출처·기사 링크', '메모']];
+  const list = INUPLOADS.slice().sort((a, b) => (a.date === b.date ? (b.at - a.at) : (a.date < b.date ? 1 : -1)));
+  list.forEach(r => rows.push([r.date, r.type, insStage(r.status), r.title || '', safeUrl(r.src), r.memo || '']));
+  const done = list.filter(r => insStage(r.status) === '업로드 완료').length;
+  rows.push([]);
+  rows.push(['합계', list.length + '건', '업로드 완료 ' + done + '건', '', '', '']);
+  return { rows: rows, count: list.length, label: '인스타 업로드 기록', name: '한국금거래소제천점_인스타업로드_' + todayKey() + '.csv' };
+}
+
 function csvExport(kind) {
   const pack = kind === 'gamjeong' ? csvGamjeongPack()
     : (kind === 'sales' ? csvSalePack()
-    : (kind === 'orders' ? csvOrderPack() : csvBuyPack()));
+    : (kind === 'orders' ? csvOrderPack()
+    : (kind === 'insta' ? csvInstaPack() : csvBuyPack())));
   const ok = downloadFile(pack.name, csvText(pack.rows), 'text/csv;charset=utf-8');
   bkLog(ok ? (pack.label + ' CSV를 내려받았습니다 · ' + pack.count + '건') : 'CSV 내려받기에 실패했어요.', !ok);
   toast(ok ? (pack.label + ' CSV를 내려받았어요.') : 'CSV 내려받기에 실패했어요.');
@@ -4376,7 +4996,7 @@ if (initial && roomById(initial)) {
 }
 
 /* 검증용 (필요 없으면 무시) */
-window.__office = { open: openRoom, close: closeRoom, state: S, rooms: ROOMS };
+window.__office = { open: openRoom, close: closeRoom, state: S, rooms: ROOMS, insta: () => ({ uploads: INUPLOADS, tasks: INTASKS, followers: INFOL, settings: INSET, ui: INS }) };
 })();
 
 </script>
