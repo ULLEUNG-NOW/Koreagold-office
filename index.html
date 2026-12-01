@@ -1095,6 +1095,7 @@ body.bkopen{overflow:hidden}
 .ins-hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .ins-hd b{font-size:12.4px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 .ins-hd em{font-style:normal;font-size:10.8px;font-weight:700;color:#a08f74}
+.ins-hr{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto}
 .ins-hc{display:flex;gap:9px;flex-wrap:wrap;margin-top:3px;font-size:11.3px;color:#8a7a60;font-variant-numeric:tabular-nums}
 .ins-hrow p{margin:5px 0 0;font-size:11.4px;line-height:1.55;color:#9a8b73}
 .ins-hist li.empty{border:0;background:transparent;padding:2px;color:#a5967e;font-size:12px}
@@ -1111,6 +1112,33 @@ body.bkopen{overflow:hidden}
 .ins-src{display:block;margin-top:7px;font-size:11.4px;color:#3a6fb0;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ins-src:hover{text-decoration:underline}
 .ins-memo{margin:6px 0 0;font-size:11.6px;line-height:1.55;color:#8a7a60}
+
+/* ---------- v5: 저장 항목 수정(인라인 편집) ---------- */
+.ef{display:grid;gap:7px;margin-top:10px;padding:10px;border:1px solid #e6d6b6;border-radius:12px;background:#fffdf4;min-width:0}
+.ef .ef-row{display:flex;align-items:center;gap:7px;min-width:0}
+.ef .ef-lbl-in{flex:0 0 62px;font-size:11.4px;color:#8a7a60;line-height:1.3}
+.ef input,.ef select,.ef textarea{
+  flex:1 1 0;min-width:0;width:100%;padding:8px 9px;border:1px solid var(--line);border-radius:9px;
+  background:#fff;color:var(--ink);font-family:inherit;font-size:13px;font-variant-numeric:tabular-nums;
+}
+.ef textarea{resize:vertical;line-height:1.55}
+.ef input:focus,.ef select:focus,.ef textarea:focus{outline:none;border-color:#d4b276;box-shadow:0 0 0 3px rgba(196,151,74,.16)}
+.ef .ef-lbl{margin:3px 0 -2px;font-size:11.4px;font-weight:600;color:#6d5b3d;line-height:1.35}
+.ef .ef-lbl small{display:block;font-weight:500;font-size:10.6px;color:#a3937a}
+.ef-items{display:grid;gap:5px;min-width:0}
+.ef-item{display:flex;align-items:center;gap:5px;min-width:0;font-size:11.4px}
+.ef-item .gh-iname{flex:1 1 40px;min-width:0;color:#4b4030}
+.ef-item input[type=number]{flex:0 0 66px;width:66px;padding:6px;font-size:12px;text-align:right}
+.ef-u{flex:0 0 auto;font-size:10.6px;color:#a3937a}
+.ef-sum{margin:0;padding:6px 9px;border-radius:9px;background:#fbf6ea;border:1px solid #f3e9d5;font-size:11.6px;color:#6d5b3d;font-variant-numeric:tabular-nums;line-height:1.55}
+.ef-btns{display:flex;gap:6px;margin-top:1px}
+.ef-btns .btn{flex:1 1 0;min-width:0;padding:9px 6px;font-size:12.5px}
+.ef-btns .btn.ghost{background:#fffdf8;border-color:var(--line);color:#7a6a4c}
+.ef-li{display:block!important;padding:0!important;border:0!important;background:transparent!important}
+.gh-btns .btn.on{background:linear-gradient(160deg,#fff8e8,#f7e8c8);border-color:#dcbb7c;color:#6b4d17}
+.gh-btns .btn.on:hover{background:linear-gradient(160deg,#fff3dc,#f2ddb0)}
+.gh-btns .btn.narrow{flex:0 0 54px;padding:8px 4px}
+.memo .ef,.job .ef,.ins-hrow .ef{margin-top:0}
 </style>
 </head>
 <body>
@@ -1988,11 +2016,13 @@ function ordCard(o) {
     ${o.photo ? `<button class="ord-thumb" type="button" data-act="ord-photo" data-id="${esc(o.id)}" aria-label="첨부 사진 크게 보기"><img src="${esc(o.photo)}" alt="첨부 사진"></button>` : ''}
     <div class="gh-btns">
       ${phone ? `<a class="btn" href="tel:${esc(phone)}">전화</a>` : ''}
+      ${editBtn('ord', o.id)}
       <button class="btn" type="button" data-act="ord-copy" data-id="${esc(o.id)}">복사</button>
       ${del
         ? `<button class="btn danger" type="button" data-act="ord-del" data-id="${esc(o.id)}">삭제 확인</button><button class="btn" type="button" data-act="ord-del-cancel">취소</button>`
         : `<button class="btn" type="button" data-act="ord-del" data-id="${esc(o.id)}">삭제</button>`}
     </div>
+    ${isEditing('ord', o.id) ? ordEditFormHTML(o) : ''}
   </article>`;
 }
 
@@ -2527,8 +2557,10 @@ function insUploadCard(r) {
       ${r.memo ? `<p class="ins-memo">${esc(r.memo)}</p>` : ''}
       <div class="gh-btns">
         <button class="btn" type="button" data-ins-up="cycle" data-id="${esc(r.id)}">${esc(st)} → ${esc(next)}</button>
+        ${editBtn('insup', r.id, 'narrow')}
         <button class="btn danger" type="button" data-ins-up="del" data-id="${esc(r.id)}">${INS.del === r.id ? '한 번 더 누르면 삭제' : '삭제'}</button>
       </div>
+      ${isEditing('insup', r.id) ? insupEditFormHTML(r) : ''}
     </article>`;
 }
 
@@ -2580,10 +2612,12 @@ function renderInsFolList() {
   const s = insFolSorted().reverse().slice(0, 8);
   if (!s.length) { el.innerHTML = '<li class="empty">아직 팔로워 기록이 없어요.</li>'; return; }
   el.innerHTML = s.map((r, i) => {
+    if (isEditing('insfol', r.id)) return `<li class="ef-li">${insfolEditFormHTML(r)}</li>`;
     const prev = s[i + 1];
     const d = prev ? r.n - prev.n : 0;
     return `<li><span>${esc(r.date)}</span><b>${insCount(r.n)}명</b>` +
-      (prev ? `<em data-neg="${d < 0 ? 1 : 0}">${d >= 0 ? '+' : '−'}${insCount(Math.abs(d))}</em>` : '<em>첫 기록</em>') + '</li>';
+      (prev ? `<em data-neg="${d < 0 ? 1 : 0}">${d >= 0 ? '+' : '−'}${insCount(Math.abs(d))}</em>` : '<em>첫 기록</em>') +
+      `<button class="iconbtn" type="button" data-act="edit" data-kind="insfol" data-id="${esc(r.id)}" aria-label="수정">수정</button></li>`;
   }).join('');
 }
 
@@ -2618,9 +2652,10 @@ function renderInsTaskHist() {
   }).sort().reverse().slice(0, 7);
   if (!dates.length) { el.innerHTML = '<li class="empty">아직 작업 이력이 없어요. +1 버튼으로 오늘 작업을 남겨 보세요.</li>'; return; }
   el.innerHTML = dates.map(d => {
+    if (isEditing('instask', d)) return `<li class="ins-hrow ef-li">${instaskEditFormHTML(d)}</li>`;
     const t = INTASKS[d] || {};
     return `<li class="ins-hrow">
-        <div class="ins-hd"><b>${esc(d)}</b><em>${d === todayKey() ? '오늘' : ''}</em></div>
+        <div class="ins-hd"><b>${esc(d)}</b><span class="ins-hr"><em>${d === todayKey() ? '오늘' : ''}</em><button class="iconbtn" type="button" data-act="edit" data-kind="instask" data-id="${esc(d)}" aria-label="수정">수정</button></span></div>
         <div class="ins-hc"><span>댓글 ${insCount(t.c)}</span><span>팔로우 ${insCount(t.f)}</span><span>좋아요 ${insCount(t.l)}</span><span>DM ${insCount(t.dm)}</span></div>
         ${String(t.memo || '').trim() ? `<p>${esc(t.memo)}</p>` : ''}
       </li>`;
@@ -2774,6 +2809,449 @@ function insGoalSave() {
 }
 
 /* ============================================================
+   ✏️ 저장 항목 수정 (v5)
+   모든 방의 저장 목록에서 항목마다 [수정] → 값이 채워진 편집 폼 → 저장/취소
+   ============================================================ */
+const EDIT = { k: '' };
+const editKey = (kind, id) => kind + ':' + String(id == null ? '' : id);
+const isEditing = (kind, id) => EDIT.k === editKey(kind, id);
+const editClose = () => { EDIT.k = ''; };
+const editVal = f => n => {
+  const el = f.querySelector('[name="' + n + '"]');
+  return el && el.value != null ? String(el.value).trim() : '';
+};
+
+function editRefresh(kind) {
+  if (kind === 'memo') renderMemos();
+  else if (kind === 'gh') renderGamjeongHistory();
+  else if (kind === 'ord') renderOrders();
+  else if (kind === 'sale') renderSales();
+  else if (kind === 'buy') renderBuyViews();
+  else if (kind === 'settle') renderSettle();
+  else if (kind === 'job') renderJobs();
+  else if (kind === 'insup') renderInsUploads();
+  else if (kind === 'insfol') { renderInsStats(); renderInsFolList(); }
+  else if (kind === 'instask') renderInsTasks();
+}
+
+/* ---- 공통 조각 ---- */
+function efForm(kind, id, inner) {
+  return `<form class="ef" data-form="edit" data-kind="${esc(kind)}" data-id="${esc(id)}" autocomplete="off">${inner}</form>`;
+}
+function efRow(label, html) {
+  return `<div class="ef-row"><span class="ef-lbl-in">${esc(label)}</span>${html}</div>`;
+}
+function efInput(label, name, value, opt) {
+  opt = opt || {};
+  const type = opt.type || 'text';
+  return efRow(label, `<input name="${esc(name)}" type="${esc(type)}"${opt.mode ? ' inputmode="' + esc(opt.mode) + '"' : ''}${opt.max ? ' maxlength="' + opt.max + '"' : ''}${opt.min != null ? ' min="' + opt.min + '"' : ''}${opt.step != null ? ' step="' + opt.step + '"' : ''} value="${esc(value == null ? '' : value)}" placeholder="${esc(opt.ph || '')}" aria-label="${esc(label)}">`);
+}
+function efSelect(label, name, options, value) {
+  return efRow(label, `<select name="${esc(name)}" aria-label="${esc(label)}">${options.map(o => `<option value="${esc(o)}"${String(value) === String(o) ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`);
+}
+function efBtns(kind, id) {
+  return `<div class="ef-btns"><button class="btn primary" type="submit">수정 저장</button><button class="btn ghost" type="button" data-act="edit-cancel" data-kind="${esc(kind)}" data-id="${esc(id)}">취소</button></div>`;
+}
+function editBtn(kind, id, extraClass) {
+  const on = isEditing(kind, id);
+  return `<button class="btn${on ? ' on' : ''}${extraClass ? ' ' + extraClass : ''}" type="button" data-act="edit" data-kind="${esc(kind)}" data-id="${esc(id)}" aria-label="수정">${on ? '수정 닫기' : '수정'}</button>`;
+}
+
+/* ---- 1) 대표실 메모 ---- */
+function memoEditFormHTML(m) {
+  return efForm('memo', m.id, efRow('메모', `<input name="t" type="text" maxlength="200" value="${esc(m.t)}" placeholder="예: 오후 3시 예물 상담 예약" aria-label="메모">`) + efBtns('memo', m.id));
+}
+function memoEditSave(f) {
+  const m = S.daepyo.memos.filter(x => x.id === f.dataset.id)[0];
+  if (!m) { editClose(); renderMemos(); return; }
+  const t = editVal(f)('t');
+  if (!t) { toast('메모 내용을 넣어 주세요.'); return; }
+  m.t = t;
+  save('daepyo');
+  editClose();
+  renderMemos();
+  toast('메모를 수정했어요.');
+}
+
+/* ---- 2) 감정실 감정 기록 ---- */
+function ghSumText(items, price) {
+  let w = 0, g = 0;
+  (items || []).forEach(it => {
+    const x = toNum(it.w);
+    if (!(x > 0)) return;
+    w += x;
+    g += x * toNum(it.rate) / 100;
+  });
+  const don = g / 3.75;
+  const p = toNum(price);
+  return '총 실중량 <b>' + trimNum(w, 3) + 'g</b> · 환산 <b>' + trimNum(g, 3) + 'g · ' + trimNum(don, 3) + '돈</b>' + (p > 0 ? ' · 예상 매입 <b>' + KRW(don * p) + '원</b>' : '');
+}
+function ghEditRowsOf(f) {
+  return $$('[data-ef-item]', f).map(row => {
+    const i = Number(row.getAttribute('data-i'));
+    if (!isFinite(i) || !RATES[i]) return null;
+    const wEl = row.querySelector('.ef-w');
+    const rEl = row.querySelector('.ef-rate');
+    const w = toNum(wEl && wEl.value);
+    const rate = rEl ? toNum(rEl.value) : (RATES[i].r != null ? RATES[i].r : rateOf(i));
+    return { i: i, w: w, rate: rate };
+  }).filter(Boolean);
+}
+function ghEditFormHTML(r) {
+  const items = (r.items || []);
+  const price = (r.price != null && Number(r.price) > 0) ? r.price : '';
+  const rows = items.map((it, n) => {
+    const i = Number(it.i);
+    const row = RATES[i];
+    const custom = !row || row.r == null;
+    return `<div class="ef-item" data-ef-item data-i="${isFinite(i) ? i : ''}">
+        <span class="gh-gbn" data-g="${esc(it.gbn || '')}">${esc(it.gbn || '')}</span>
+        <span class="gh-iname">${esc(it.name || '')}</span>
+        <input class="ef-w" name="w${n}" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(it.w == null ? '' : it.w)}" aria-label="${esc(it.name || '')} 실중량(g)">
+        <span class="ef-u">g</span>
+        ${custom ? `<input class="ef-rate" name="rate${n}" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="${esc(it.rate == null ? '' : it.rate)}" aria-label="기준비율(%)"><span class="ef-u">%</span>` : ''}
+      </div>`;
+  }).join('');
+  return efForm('gh', r.id,
+    efRow('날짜', `<input name="date" type="date" value="${esc(r.date)}" aria-label="감정 기록 날짜">`) +
+    efInput('메모', 'memo', r.memo, { max: 60, ph: '고객명 · 특이사항 (선택)' }) +
+    efInput('1돈 매입가', 'price', price, { type: 'number', mode: 'numeric', min: 0, step: 100, ph: '비우면 매입가 미적용' }) +
+    `<p class="ef-lbl">품목 · 실중량 <small>0이나 빈칸이면 그 품목은 기록에서 빠집니다 · 순도는 매입 기준표 그대로</small></p>
+    <div class="ef-items">${rows}</div>
+    <p class="ef-sum" data-efsum>${ghSumText(items, price)}</p>` +
+    efBtns('gh', r.id));
+}
+function ghEditSave(f) {
+  const r = ghById(f.dataset.id);
+  if (!r) { editClose(); renderGamjeongHistory(); return; }
+  const v = editVal(f);
+  const items = [];
+  ghEditRowsOf(f).forEach(x => {
+    if (!(x.w > 0)) return;
+    const base = RATES[x.i];
+    const g = x.w * x.rate / 100;
+    items.push({ i: x.i, gbn: base.g, name: base.n, rate: x.rate, w: x.w, og: g, don: g / 3.75 });
+  });
+  if (!items.length) { toast('품목 실중량을 1개 이상 넣어 주세요.'); return; }
+  let date = v('date');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) date = r.date || todayKey();
+  let w = 0, g = 0;
+  items.forEach(it => { w += it.w; g += it.og; });
+  const don = g / 3.75;
+  const price = toNum(v('price'));
+  r.date = date;
+  r.memo = v('memo');
+  r.price = price > 0 ? price : null;
+  r.items = items;
+  r.totals = { w: w, g: g, don: don, pay: r.price != null ? don * r.price : null };
+  saveHistory();
+  editClose();
+  renderGamjeongHistory();
+  toast('감정 기록을 수정했어요.');
+}
+
+/* ---- 3) 상담실 주문 · 수리 ---- */
+function ordEditFormHTML(o) {
+  return efForm('ord', o.id,
+    efSelect('구분', 'kind', ['주문', '수리'], o.kind || '주문') +
+    efRow('접수일', `<input name="inDate" type="date" value="${esc(o.inDate || '')}" aria-label="접수일">`) +
+    efRow('예정일', `<input name="dueDate" type="date" value="${esc(o.dueDate || '')}" aria-label="예정일">`) +
+    efInput('고객명', 'name', o.name, { max: 30, ph: '고객명' }) +
+    efInput('연락처', 'phone', o.phone, { type: 'tel', mode: 'tel', max: 20, ph: '010-0000-0000' }) +
+    efInput('품목·요청', 'item', o.item, { max: 80, ph: '품목 · 요청 내용' }) +
+    efInput('금액', 'amount', toNum(o.amount) || '', { type: 'number', mode: 'numeric', min: 0, step: 1, ph: '0' }) +
+    efInput('선금', 'deposit', toNum(o.deposit) || '', { type: 'number', mode: 'numeric', min: 0, step: 1, ph: '0' }) +
+    efSelect('상태', 'status', ORD_STATUS, o.status || '접수') +
+    efBtns('ord', o.id));
+}
+function ordEditSave(f) {
+  const o = ORDERS.filter(x => x.id === f.dataset.id)[0];
+  if (!o) { editClose(); renderOrders(); return; }
+  const v = editVal(f);
+  const name = v('name'), item = v('item');
+  if (!name) { toast('고객명을 넣어 주세요.'); return; }
+  if (!item) { toast('품목 · 요청 내용을 넣어 주세요.'); return; }
+  o.kind = v('kind') === '수리' ? '수리' : '주문';
+  o.inDate = /^\d{4}-\d{2}-\d{2}$/.test(v('inDate')) ? v('inDate') : (o.inDate || todayKey());
+  o.dueDate = /^\d{4}-\d{2}-\d{2}$/.test(v('dueDate')) ? v('dueDate') : '';
+  o.name = name;
+  o.phone = v('phone');
+  o.item = item;
+  o.amount = toNum(v('amount'));
+  o.deposit = toNum(v('deposit'));
+  o.status = ORD_STATUS.indexOf(v('status')) >= 0 ? v('status') : (o.status || '접수');
+  saveOrders();
+  editClose();
+  renderOrders();
+  toast('주문·수리 접수를 수정했어요.');
+}
+
+/* ---- 4) 회계실 판매 기록 ---- */
+function saleEditFormHTML(r) {
+  return efForm('sale', r.id,
+    efRow('날짜', `<input name="date" type="date" value="${esc(r.date)}" aria-label="판매 날짜">`) +
+    efInput('제품명', 'name', r.name, { max: 40, ph: '예: 순금 3돈 반지' }) +
+    efInput('판매금액', 'amount', toNum(r.amount) || '', { type: 'number', mode: 'numeric', min: 0, step: 1, ph: '0' }) +
+    efSelect('결제', 'pay', PAYS, r.pay || '카드') +
+    efInput('메모', 'memo', r.memo, { max: 60, ph: '메모 (선택)' }) +
+    efBtns('sale', r.id));
+}
+function saleEditSave(f) {
+  const r = SALES.filter(x => x.id === f.dataset.id)[0];
+  if (!r) { editClose(); renderSales(); return; }
+  const v = editVal(f);
+  const name = v('name');
+  const amount = toNum(v('amount'));
+  if (!name) { toast('제품명을 넣어 주세요.'); return; }
+  if (!(amount > 0)) { toast('판매금액을 넣어 주세요.'); return; }
+  let date = v('date');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) date = r.date || todayKey();
+  r.date = date;
+  r.name = name;
+  r.amount = amount;
+  r.pay = PAYS.indexOf(v('pay')) >= 0 ? v('pay') : (r.pay || '카드');
+  r.memo = v('memo');
+  saveSales();
+  editClose();
+  renderSales();
+  renderMonths();
+  toast('판매 기록을 수정했어요.');
+}
+
+/* ---- 5) 회계실 매입 정산 ---- */
+function buySumText(o) {
+  const c = buyCalc(o);
+  if (!(c.pay > 0) && !(c.finalPay > 0) && !(c.listPay > 0)) return '금액을 넣으면 매매차익 · 수수료 이익 · 총이익이 바로 계산됩니다.';
+  return '중량 <b>' + trimNum(c.w, 3) + 'g (' + trimNum(c.don, 3) + '돈)</b> · 매매차익 <b>' + KRW(c.profit) + '원</b> · 수수료 이익 <b>' + KRW(c.fee) + '원</b><br>총이익 <b>' + KRW(c.total) + '원</b> · 이익률 <b>' + c.rate.toFixed(2) + '%</b>';
+}
+function buyEditFormHTML(r) {
+  return efForm('buy', r.id,
+    efRow('날짜', `<input name="date" type="date" value="${esc(r.date)}" aria-label="매입 날짜">`) +
+    efInput('품목·메모', 'memo', r.memo, { max: 60, ph: '품목 · 메모 (선택)' }) +
+    efInput('중량(g)', 'w', r.w === '' || r.w == null ? '' : r.w, { type: 'number', mode: 'decimal', min: 0, step: 0.01, ph: '0' }) +
+    efInput('고객명', 'name', r.name, { max: 30, ph: '고객명' }) +
+    efInput('연락처', 'phone', r.phone, { type: 'tel', mode: 'tel', max: 20, ph: '010-0000-0000' }) +
+    efInput('계좌', 'acct', r.acct, { max: 40, ph: '예: 국민 123-45-678901' }) +
+    efInput('매입금액', 'pay', toNum(r.pay) || '', { type: 'number', mode: 'numeric', min: 0, step: 1, ph: '0' }) +
+    efInput('앱 최종', 'fin', toNum(r.fin) || '', { type: 'number', mode: 'numeric', min: 0, step: 1, ph: '수수료 차감 후' }) +
+    efInput('앱 차감전', 'list', toNum(r.list) || '', { type: 'number', mode: 'numeric', min: 0, step: 1, ph: '차감 전 판매금액' }) +
+    `<p class="ef-sum" data-efsum>${buySumText({ w: r.w, pay: r.pay, fin: r.fin, list: r.list })}</p>` +
+    efBtns('buy', r.id));
+}
+function buyEditSave(f) {
+  const r = BUYS.filter(x => x.id === f.dataset.id)[0];
+  if (!r) { editClose(); renderBuyViews(); return; }
+  const v = editVal(f);
+  const name = v('name');
+  const pay = toNum(v('pay'));
+  const fin = toNum(v('fin'));
+  const list = toNum(v('list'));
+  if (!name) { toast('고객 이름을 넣어 주세요.'); return; }
+  if (!(pay > 0)) { toast('고객에게 지급한 매입금액을 넣어 주세요.'); return; }
+  if (v('fin') === '') { toast('앱 최종 판매금액(수수료 차감 후)을 넣어 주세요.'); return; }
+  if (!(list > 0)) { toast('앱 판매금액(차감 전)을 넣어 주세요.'); return; }
+  let date = v('date');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) date = r.date || todayKey();
+  r.date = date;
+  r.memo = v('memo');
+  r.name = name;
+  r.phone = v('phone');
+  r.acct = v('acct');
+  r.w = toNum(v('w'));
+  r.pay = pay;
+  r.fin = fin;
+  r.list = list;
+  saveBuys();
+  editClose();
+  renderBuyViews();
+  renderMonths();
+  toast('매입 정산을 수정했어요.');
+}
+
+/* ---- 6) 회계실 이전 정산 항목 ---- */
+function settleEditFormHTML(e) {
+  return efForm('settle', e.id,
+    efSelect('구분', 'type', ['매출', '매입', '비용'], e.type || '매출') +
+    efInput('항목', 'label', e.label, { max: 60, ph: '항목 이름' }) +
+    efInput('금액', 'amount', toNum(e.amount) || '', { type: 'number', mode: 'numeric', min: 0, step: 1, ph: '0' }) +
+    efBtns('settle', e.id));
+}
+function settleEditSave(f) {
+  const e = S.hoegye.entries.filter(x => x.id === f.dataset.id)[0];
+  if (!e) { editClose(); renderSettle(); return; }
+  const v = editVal(f);
+  const label = v('label');
+  const amount = toNum(v('amount'));
+  if (!label) { toast('항목 이름을 넣어 주세요.'); return; }
+  if (!(amount > 0)) { toast('금액을 넣어 주세요.'); return; }
+  e.type = ['매출', '매입', '비용'].indexOf(v('type')) >= 0 ? v('type') : (e.type || '매출');
+  e.label = label;
+  e.amount = amount;
+  save('hoegye');
+  editClose();
+  renderSettle();
+  toast('정산 항목을 수정했어요.');
+}
+
+/* ---- 7) 홍보실 제작 현황 ---- */
+function jobEditFormHTML(j) {
+  return efForm('job', j.id,
+    efInput('제목', 't', j.t, { max: 40, ph: '영상·글 제목' }) +
+    efSelect('종류', 'p', ['릴스', '쇼츠', '블로그'], j.p || '릴스') +
+    efSelect('상태', 's', ['기획', '제작중', '완료'], j.s || '기획') +
+    efRow('날짜', `<input name="d" type="date" value="${esc(j.d || todayKey())}" aria-label="제작 날짜">`) +
+    efBtns('job', j.id));
+}
+function jobEditSave(f) {
+  const j = S.hongbo.jobs.filter(x => x.id === f.dataset.id)[0];
+  if (!j) { editClose(); renderJobs(); return; }
+  const v = editVal(f);
+  const t = v('t');
+  if (!t) { toast('제목을 넣어 주세요.'); return; }
+  j.t = t;
+  j.p = ['릴스', '쇼츠', '블로그'].indexOf(v('p')) >= 0 ? v('p') : (j.p || '릴스');
+  j.s = ['기획', '제작중', '완료'].indexOf(v('s')) >= 0 ? v('s') : (j.s || '기획');
+  j.d = /^\d{4}-\d{2}-\d{2}$/.test(v('d')) ? v('d') : (j.d || todayKey());
+  save('hongbo');
+  editClose();
+  renderJobs();
+  toast('제작 목록을 수정했어요.');
+}
+
+/* ---- 8) 제천인스타뉴스 업로드 기록 ---- */
+function insupEditFormHTML(r) {
+  return efForm('insup', r.id,
+    efRow('날짜', `<input name="date" type="date" value="${esc(r.date)}" aria-label="업로드 날짜">`) +
+    efInput('제목', 'title', r.title, { max: 60, ph: '제목 · 주제' }) +
+    efSelect('유형', 'type', INS_TYPES, r.type || '릴스') +
+    efSelect('상태', 'status', INS_STAGES, insStage(r.status)) +
+    efInput('링크', 'src', r.src, { max: 300, ph: 'https://…' }) +
+    efInput('메모', 'memo', r.memo, { max: 80, ph: '메모 (선택)' }) +
+    efBtns('insup', r.id));
+}
+function insupEditSave(f) {
+  const r = INUPLOADS.filter(x => x.id === f.dataset.id)[0];
+  if (!r) { editClose(); renderInsUploads(); return; }
+  const v = editVal(f);
+  const title = v('title');
+  if (!title) { toast('제목·주제를 적어 주세요.'); return; }
+  let date = v('date');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) date = r.date || todayKey();
+  let src = v('src');
+  if (src && !/^https?:\/\//i.test(src)) src = 'https://' + src.replace(/^\/+/, '');
+  r.date = date;
+  r.title = title;
+  r.type = INS_TYPES.indexOf(v('type')) >= 0 ? v('type') : (r.type || '릴스');
+  r.status = INS_STAGES.indexOf(v('status')) >= 0 ? v('status') : insStage(r.status);
+  r.src = src;
+  r.memo = v('memo');
+  saveInsUploads();
+  editClose();
+  renderInsUploads();
+  renderInsStats();
+  toast('업로드 기록을 수정했어요.');
+}
+
+/* ---- 9) 제천인스타뉴스 팔로워 기록 ---- */
+function insfolEditFormHTML(r) {
+  return efForm('insfol', r.id,
+    efRow('날짜', `<input name="date" type="date" value="${esc(r.date)}" aria-label="팔로워 기록 날짜">`) +
+    efInput('팔로워', 'n', r.n, { type: 'number', mode: 'numeric', min: 0, step: 1, ph: '320' }) +
+    efBtns('insfol', r.id));
+}
+function insfolEditSave(f) {
+  const r = INFOL.filter(x => x.id === f.dataset.id)[0];
+  if (!r) { editClose(); renderInsFolList(); return; }
+  const v = editVal(f);
+  const n = Math.max(0, Math.round(toNum(v('n'))));
+  if (v('n') === '') { toast('팔로워 수를 적어 주세요.'); return; }
+  let date = v('date');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) date = r.date || todayKey();
+  const dup = INFOL.filter(x => x.id !== r.id && x.date === date)[0];
+  if (dup) { toast('그 날짜에 이미 팔로워 기록이 있어요. 다른 날짜를 골라 주세요.'); return; }
+  r.date = date;
+  r.n = n;
+  saveInsFollowers();
+  editClose();
+  renderInsStats();
+  renderInsFolList();
+  toast('팔로워 기록을 수정했어요.');
+}
+
+/* ---- 10) 제천인스타뉴스 성장 작업 이력 ---- */
+function instaskEditFormHTML(d) {
+  const t = INTASKS[d] || {};
+  return efForm('instask', d,
+    efRow('날짜', `<input name="date" type="date" value="${esc(d)}" aria-label="작업 날짜">`) +
+    efInput('댓글', 'c', Math.max(0, Number(t.c) || 0), { type: 'number', mode: 'numeric', min: 0, step: 1 }) +
+    efInput('팔로우', 'f', Math.max(0, Number(t.f) || 0), { type: 'number', mode: 'numeric', min: 0, step: 1 }) +
+    efInput('좋아요', 'l', Math.max(0, Number(t.l) || 0), { type: 'number', mode: 'numeric', min: 0, step: 1 }) +
+    efInput('DM', 'dm', Math.max(0, Number(t.dm) || 0), { type: 'number', mode: 'numeric', min: 0, step: 1 }) +
+    `<p class="ef-lbl">작업 메모</p><textarea name="memo" rows="2" maxlength="200" placeholder="어떤 계정·해시태그 위주로 소통했는지" aria-label="작업 메모">${esc(t.memo || '')}</textarea>` +
+    efBtns('instask', d));
+}
+function instaskEditSave(f) {
+  const oldDate = String(f.dataset.id || '');
+  const t = INTASKS[oldDate];
+  if (!t) { editClose(); renderInsTasks(); return; }
+  const v = editVal(f);
+  let date = v('date');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) date = oldDate || todayKey();
+  if (date !== oldDate) {
+    const other = INTASKS[date];
+    const hasData = other && (['c', 'f', 'l', 'dm'].some(k => Number(other[k]) > 0) || String(other.memo || '').trim() !== '');
+    if (hasData) { toast('그 날짜에 이미 작업 기록이 있어요. 다른 날짜를 골라 주세요.'); return; }
+  }
+  const memEl = f.querySelector('[name="memo"]');
+  const memo = memEl ? String(memEl.value || '').trim() : '';
+  const rec = {
+    c: Math.max(0, Math.round(toNum(v('c')))),
+    f: Math.max(0, Math.round(toNum(v('f')))),
+    l: Math.max(0, Math.round(toNum(v('l')))),
+    dm: Math.max(0, Math.round(toNum(v('dm')))),
+    memo: memo,
+    g: Object.assign({}, t.g || {})
+  };
+  if (date !== oldDate) delete INTASKS[oldDate];
+  INTASKS[date] = rec;
+  saveInsTasks();
+  if (INS.taskDate === oldDate) INS.taskDate = date;
+  editClose();
+  renderInsTasks();
+  renderInsStats();
+  toast('작업 이력을 수정했어요.');
+}
+
+/* ---- 11) 수정 폼 공통 처리 ---- */
+function editSubmit(f) {
+  const kind = f.dataset.kind;
+  if (kind === 'memo') return memoEditSave(f);
+  if (kind === 'gh') return ghEditSave(f);
+  if (kind === 'ord') return ordEditSave(f);
+  if (kind === 'sale') return saleEditSave(f);
+  if (kind === 'buy') return buyEditSave(f);
+  if (kind === 'settle') return settleEditSave(f);
+  if (kind === 'job') return jobEditSave(f);
+  if (kind === 'insup') return insupEditSave(f);
+  if (kind === 'insfol') return insfolEditSave(f);
+  if (kind === 'instask') return instaskEditSave(f);
+}
+function editLive(t) {
+  const f = t.closest ? t.closest('form[data-form="edit"]') : null;
+  if (!f) return;
+  const box = f.querySelector('[data-efsum]');
+  if (!box) return;
+  const kind = f.dataset.kind;
+  if (kind === 'gh') {
+    const v = editVal(f);
+    box.innerHTML = ghSumText(ghEditRowsOf(f), v('price'));
+  } else if (kind === 'buy') {
+    const v = editVal(f);
+    box.innerHTML = buySumText({ w: v('w'), pay: v('pay'), fin: v('fin'), list: v('list') });
+  }
+}
+
+/* ============================================================
    패널 · 지도
    ============================================================ */
 const panel = $('#panel');
@@ -2825,6 +3303,7 @@ function openRoom(id, opts) {
   if (id === 'gamjeong') { GJ.mode = 'guide'; GJ.unlocked = false; }
   if (id === 'sangdam') { ORD.del = null; ORD.photo = ''; }
   if (id === 'hoegye') { BUYF.photo = ''; }
+  EDIT.k = '';
   currentRoom = id;
 
   document.documentElement.style.setProperty('--accent', room.accent);
@@ -2917,7 +3396,9 @@ function renderMemos() {
   if (!list) return;
   const items = S.daepyo.memos;
   list.innerHTML = items.length
-    ? items.map(m => `<li class="memo"><div><p>${esc(m.t)}</p><small>${esc(fmtWhen(m.at))}</small></div><button class="iconbtn" type="button" data-act="del-memo" data-id="${esc(m.id)}" aria-label="메모 삭제">✕</button></li>`).join('')
+    ? items.map(m => isEditing('memo', m.id)
+      ? `<li class="memo ef-li">${memoEditFormHTML(m)}</li>`
+      : `<li class="memo"><div><p>${esc(m.t)}</p><small>${esc(fmtWhen(m.at))}</small></div><button class="iconbtn" type="button" data-act="edit" data-kind="memo" data-id="${esc(m.id)}" aria-label="메모 수정">수정</button><button class="iconbtn" type="button" data-act="del-memo" data-id="${esc(m.id)}" aria-label="메모 삭제">✕</button></li>`).join('')
     : '<li class="empty">아직 메모가 없습니다. 오늘 챙길 일을 적어 두세요.</li>';
   const c = $('#memoCount');
   if (c) c.textContent = items.length ? items.length + '건' : '';
@@ -3081,11 +3562,13 @@ function ghCardHTML(r) {
     ${rest > 0 || open ? `<button class="gh-more" type="button" data-act="gh-more" data-id="${esc(r.id)}">${open ? '접기' : '외 ' + rest + '개 더 보기'}</button>` : ''}
     <div class="gh-btns">
       <button class="btn" type="button" data-act="gh-load" data-id="${esc(r.id)}">불러오기</button>
+      ${editBtn('gh', r.id)}
       <button class="btn" type="button" data-act="gh-copy" data-id="${esc(r.id)}">복사</button>
       ${del
         ? `<button class="btn danger" type="button" data-act="gh-del" data-id="${esc(r.id)}">삭제 확인</button><button class="btn" type="button" data-act="gh-del-cancel">취소</button>`
         : `<button class="btn" type="button" data-act="gh-del" data-id="${esc(r.id)}">삭제</button>`}
     </div>
+    ${isEditing('gh', r.id) ? ghEditFormHTML(r) : ''}
   </article>`;
 }
 
@@ -3176,11 +3659,14 @@ function renderJobs() {
   if (!list) return;
   const jobs = S.hongbo.jobs;
   list.innerHTML = jobs.length
-    ? jobs.map(j => `<li class="job">
+    ? jobs.map(j => isEditing('job', j.id)
+      ? `<li class="job ef-li">${jobEditFormHTML(j)}</li>`
+      : `<li class="job">
         <div class="jmain"><b>${esc(j.t)}</b><small>${esc(j.p)} · ${esc(fmtDay(j.d))}</small></div>
         <select class="jstatus" data-job="${esc(j.id)}" data-s="${esc(j.s)}" aria-label="상태">
           ${['기획', '제작중', '완료'].map(s => `<option ${j.s === s ? 'selected' : ''}>${s}</option>`).join('')}
         </select>
+        <button class="iconbtn" type="button" data-act="edit" data-kind="job" data-id="${esc(j.id)}" aria-label="수정">수정</button>
         <button class="iconbtn" type="button" data-act="del-job" data-id="${esc(j.id)}" aria-label="삭제">✕</button>
       </li>`).join('')
     : '<li class="empty">아직 등록된 제작 건이 없습니다.</li>';
@@ -3201,9 +3687,12 @@ function renderSettle() {
   if (!list) return;
   const t = settleTotals();
   list.innerHTML = (S.hoegye.entries.length
-    ? S.hoegye.entries.map(e => `<li class="settle">
+    ? S.hoegye.entries.map(e => isEditing('settle', e.id)
+      ? `<li class="settle ef-li">${settleEditFormHTML(e)}</li>`
+      : `<li class="settle">
         <div class="sl"><span class="stype" data-t="${esc(e.type)}">${esc(e.type)}</span><span>${esc(e.label)}</span></div>
         <b>${KRW(e.amount)}원</b>
+        <button class="iconbtn" type="button" data-act="edit" data-kind="settle" data-id="${esc(e.id)}" aria-label="수정">수정</button>
         <button class="iconbtn" type="button" data-act="del-settle" data-id="${esc(e.id)}" aria-label="삭제">✕</button>
       </li>`).join('')
     : '<li class="empty">정산 항목을 추가하면 잔액이 계산됩니다.</li>')
@@ -3418,10 +3907,12 @@ function saleCard(r) {
     ${r.memo ? `<p class="hg-memo">${esc(r.memo)}</p>` : ''}
     <div class="gh-btns">
       <button class="btn" type="button" data-act="sale-copy" data-id="${esc(r.id)}">복사</button>
+      ${editBtn('sale', r.id)}
       ${del
         ? `<button class="btn danger" type="button" data-act="sale-del" data-id="${esc(r.id)}">삭제 확인</button><button class="btn" type="button" data-act="sale-del-cancel">취소</button>`
         : `<button class="btn" type="button" data-act="sale-del" data-id="${esc(r.id)}">삭제</button>`}
     </div>
+    ${isEditing('sale', r.id) ? saleEditFormHTML(r) : ''}
   </article>`;
 }
 
@@ -3509,10 +4000,12 @@ function buyCard(r) {
     <div class="hg-total"><span>총이익 <b>${KRW(c.total)}원</b></span><span>이익률 <b>${c.rate.toFixed(2)}%</b></span></div>
     <div class="gh-btns">
       <button class="btn" type="button" data-act="buy-copy" data-id="${esc(r.id)}">복사</button>
+      ${editBtn('buy', r.id)}
       ${del
         ? `<button class="btn danger" type="button" data-act="buy-del" data-id="${esc(r.id)}">삭제 확인</button><button class="btn" type="button" data-act="buy-del-cancel">취소</button>`
         : `<button class="btn" type="button" data-act="buy-del" data-id="${esc(r.id)}">삭제</button>`}
     </div>
+    ${isEditing('buy', r.id) ? buyEditFormHTML(r) : ''}
   </article>`;
 }
 
@@ -4011,6 +4504,8 @@ function flashBadge(key) {
 panelBody.addEventListener('input', e => {
   const t = e.target;
 
+  if (t.closest && t.closest('form[data-form="edit"]')) { editLive(t); return; }
+
   if (t.classList.contains('rt-w')) {
     const row = t.closest('.rt-row');
     if (!row) return;
@@ -4188,6 +4683,11 @@ panelBody.addEventListener('submit', e => {
   e.preventDefault();
   const kind = f.dataset.form;
 
+  if (kind === 'edit') {
+    editSubmit(f);
+    return;
+  }
+
   if (kind === 'memo') {
     const input = $('#memoInput');
     const text = (input.value || '').trim();
@@ -4277,6 +4777,24 @@ panelBody.addEventListener('click', e => {
   const act = e.target.closest('[data-act]');
   if (act) {
     const a = act.dataset.act;
+
+    if (a === 'edit') {
+      const kind = act.dataset.kind || '';
+      const id = act.dataset.id || '';
+      EDIT.k = EDIT.k === editKey(kind, id) ? '' : editKey(kind, id);
+      editRefresh(kind);
+      if (EDIT.k) {
+        const f = $('form[data-form="edit"][data-kind="' + kind + '"][data-id="' + id + '"]');
+        if (f && f.scrollIntoView) { try { f.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e2) {} }
+      }
+      return;
+    }
+    if (a === 'edit-cancel') {
+      const kind = act.dataset.kind || '';
+      EDIT.k = '';
+      editRefresh(kind);
+      return;
+    }
 
     if (a === 'rate-reset') {
       S.gamjeong.rt.w = {};
