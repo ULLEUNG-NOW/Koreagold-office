@@ -2700,9 +2700,16 @@ function renderInsStats() {
   const sn = $('#insStatsNote');
   if (sn) {
     const st = insStatsInfo();
-    sn.innerHTML = (st && st.updated_at)
-      ? '마지막 자동 반영: <b>' + esc(st.updated_at) + '</b>' + (Number(st.posts) > 0 ? ' · 인스타 게시물 <b>' + insCount(st.posts) + '개</b>' : '')
-      : '';
+    if (!(st && st.updated_at)) {
+      sn.innerHTML = '';
+    } else {
+      const sp = Number(st.posts) > 0 ? Math.round(Number(st.posts)) : 0;
+      const cur = insPostsNow();
+      const tail = (sp && cur !== sp)
+        ? ' · 자동 반영값 ' + insCount(sp) + '개 (현재 ' + insCount(cur) + '개로 직접 조정)'
+        : (sp ? ' · 인스타 게시물 ' + insCount(sp) + '개' : '');
+      sn.innerHTML = '마지막 자동 반영: <b>' + esc(st.updated_at) + '</b>' + tail;
+    }
   }
 }
 
