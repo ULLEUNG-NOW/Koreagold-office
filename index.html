@@ -678,6 +678,8 @@ body.bkopen{overflow:hidden}
 .hgf-lbl{margin:3px 0 -2px;font-size:12px;font-weight:600;color:#6d5b3d;line-height:1.35}
 .hgf-lbl small{display:block;font-weight:500;font-size:10.8px;color:#a3937a;margin-top:1px}
 .paysel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.paysel.paysel-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.hg-top .paytag{margin-left:2px}
 .paybtn{
   padding:10px 4px;border:1px solid var(--line);border-radius:10px;background:#fff;
   font-family:inherit;font-size:13px;font-weight:600;color:#6a5a40;cursor:pointer;
@@ -1354,7 +1356,7 @@ BUYS = BUYS.filter(r => r && typeof r === 'object' && r.id && r.date);
 const saveSales = () => store.set(SALES_KEY, SALES);
 const saveBuys = () => store.set(BUYS_KEY, BUYS);
 const HG = {
-  tab: 'sales', pay: '카드', saleFilter: 'all', buyFilter: 'all', saleDel: null, buyDel: null,
+  tab: 'sales', pay: '카드', buyPay: '이체', saleFilter: 'all', buyFilter: 'all', saleDel: null, buyDel: null,
   buyView: 'date', custOpen: '', custQ: '', mthSel: '', mthOpen: ''
 };
 const BUYF = { photo: '' };
@@ -3034,7 +3036,14 @@ function buySumText(o) {
   if (!(c.pay > 0) && !(c.finalPay > 0) && !(c.listPay > 0)) return '금액을 넣으면 매매차익 · 수수료 이익 · 총이익이 바로 계산됩니다.';
   return '중량 <b>' + trimNum(c.w, 3) + 'g (' + trimNum(c.don, 3) + '돈)</b> · 매매차익 <b>' + KRW(c.profit) + '원</b> · 수수료 이익 <b>' + KRW(c.fee) + '원</b><br>총이익 <b>' + KRW(c.total) + '원</b> · 이익률 <b>' + c.rate.toFixed(2) + '%</b>';
 }
+function buyPayLabel(r) {
+  const m = r && r.payMethod;
+  if (m === '이체' || m === '현금') return m;
+  if (r && String(r.acct || '').trim()) return '이체';
+  return '';
+}
 function buyEditFormHTML(r) {
+  const pm = buyPayLabel(r) || '이체';
   return efForm('buy', r.id,
     efRow('날짜', `<input name="date" type="date" value="${esc(r.date)}" aria-label="매입 날짜">`) +
     efInput('품목·메모', 'memo', r.memo, { max: 60, ph: '품목 · 메모 (선택)' }) +
@@ -3042,8 +3051,10 @@ function buyEditFormHTML(r) {
     efInput('고객명', 'name', r.name, { max: 30, ph: '고객명' }) +
     efInput('연락처', 'phone', r.phone, { type: 'tel', mode: 'tel', max: 20, ph: '010-0000-0000' }) +
     efInput('계좌', 'acct', r.acct, { max: 40, ph: '예: 국민 123-45-678901' }) +
+    efSelect('지급방법', 'payMethod', ['이체', '현금'], pm) +
+    efInput('앱 1g 시세', 'priceG', toNum(r.priceG) > 0 ? toNum(r.priceG) : '', { type: 'number', mode: 'numeric', min: 0, step: 1, ph: '예: 167400' }) +
     efInput('매입금액', 'pay', toNum(r.pay) || '', { type: 'number', mode: 'numeric', min: 0, step: 1, ph: '0' }) +
-    efInput('앱 최종', 'fin', toNum(r.fin) || '', { type: 'number', mode: 'numeric', min: 0, step: 1, ph: '수수료 차감 후' }) +
+    efInput('앱 최종(수수료후)', 'fin', toNum(r.fin) || '', { type: 'number', mode: 'numeric', min: 0, step: 1, ph: '수수료 차감 후' }) +
     efInput('앱 차감전', 'list', toNum(r.list) || '', { type: 'number', mode: 'numeric', min: 0, step: 1, ph: '차감 전 판매금액' }) +
     `<p class="ef-sum" data-efsum>${buySumText({ w: r.w, pay: r.pay, fin: r.fin, list: r.list })}</p>` +
     efBtns('buy', r.id));
@@ -3071,6 +3082,9 @@ function buyEditSave(f) {
   r.pay = pay;
   r.fin = fin;
   r.list = list;
+  const pg = toNum(v('priceG'));
+  r.priceG = pg > 0 ? pg : null;
+  r.payMethod = ['이체', '현금'].indexOf(v('payMethod')) >= 0 ? v('payMethod') : (r.payMethod || '이체');
   saveBuys();
   editClose();
   renderBuyViews();
@@ -3256,6 +3270,20 @@ function editLive(t) {
     const v = editVal(f);
     box.innerHTML = ghSumText(ghEditRowsOf(f), v('price'));
   } else if (kind === 'buy') {
+    const wEl = f.querySelector('[name="w"]');
+    const pgEl = f.querySelector('[name="priceG"]');
+    const listEl = f.querySelector('[name="list"]');
+    const finEl = f.querySelector('[name="fin"]');
+    if ((t.name === 'w' || t.name === 'priceG') && wEl && pgEl) {
+      const gw = toNum(wEl.value);
+      const gp = toNum(pgEl.value);
+      if (gw > 0 && gp > 0) {
+        const list = Math.round(gw * gp);
+        const appFee = Math.floor(list * APP_FEE);
+        if (listEl) listEl.value = String(list);
+        if (finEl) finEl.value = String(list - appFee);
+      }
+    }
     const v = editVal(f);
     box.innerHTML = buySumText({ w: v('w'), pay: v('pay'), fin: v('fin'), list: v('list') });
   }
@@ -3793,6 +3821,10 @@ function hoegyeBuyHTML() {
       <input id="buyPhone" type="tel" inputmode="tel" maxlength="20" placeholder="010-0000-0000" autocomplete="off" aria-label="고객 연락처">
       <p class="hgf-lbl">계좌번호 <small>은행명 + 계좌번호 (고객에게 입금할 곳)</small></p>
       <input id="buyAcct" type="text" maxlength="40" placeholder="예: 국민 123-45-678901" autocomplete="off" aria-label="계좌번호">
+      <p class="hgf-lbl">지급 방법 <small>고객에게 매입금액을 드리는 방법</small></p>
+      <div class="paysel paysel-2" role="group" aria-label="지급 방법">
+        ${['이체', '현금'].map(p => `<button class="paybtn" type="button" data-buy-pay="${esc(p)}" aria-pressed="${HG.buyPay === p ? 'true' : 'false'}">${esc(p)}</button>`).join('')}
+      </div>
       <p class="hgf-lbl">매입 사진 <small>카메라로 찍거나 갤러리에서 고릅니다 · 640px JPEG로 줄여 저장</small></p>
       <div class="photoRow">
         <label class="photoPick" for="buyPhotoCam">
@@ -4000,11 +4032,13 @@ function buyDayHead(date, recs) {
 
 function buyCard(r) {
   const c = buyCalc(r);
+  const pm = buyPayLabel(r);
   const del = HG.buyDel === r.id;
   return `<article class="gh-card" data-buycard="${esc(r.id)}">
     <div class="hg-top">
       <b class="hg-time">${hgDateKey(r.date) ? `<span class="hg-md">${esc(hgDateKey(r.date))} (${esc(ghDayName(r.date).charAt(0))})</span> ` : ''}${esc(hhmm(r.at) || '—')}</b>
       <span class="hg-price">${c.w > 0 ? trimNum(c.w, 3) + 'g · ' + trimNum(c.don, 3) + '돈' : '중량 미입력'}</span>
+      ${pm ? `<span class="paytag" data-p="${esc(pm)}">${esc(pm)}</span>` : ''}
     </div>
     ${(r.name || r.phone || r.acct) ? `<p class="hg-cust">${esc(r.name || '(고객명 없음)')}${r.phone ? ' · ' + esc(r.phone) : ''}${r.acct ? ' · ' + esc(r.acct) : ''}</p>` : ''}
     ${r.memo ? `<p class="hg-memo">${esc(r.memo)}</p>` : ''}
@@ -4392,6 +4426,7 @@ function buySave(opts) {
     name: custName,
     phone: String(phoneEl && phoneEl.value || '').trim(),
     acct: String(acctEl && acctEl.value || '').trim(),
+    payMethod: HG.buyPay === '현금' ? '현금' : '이체',
     photo: BUYF.photo || '',
     w: w, pay: pay, fin: fin, list: list
   });
@@ -4431,6 +4466,7 @@ function buyCopyText(r) {
   const lines = ['[매입] ' + ghDateLabel(r.date) + ' ' + hhmm(r.at) + (r.memo ? ' · ' + r.memo : '')];
   if (r.name) lines.push('고객 ' + r.name + (r.phone ? ' · ' + r.phone : ''));
   if (r.acct) lines.push('계좌 ' + r.acct);
+  if (buyPayLabel(r)) lines.push('지급 ' + buyPayLabel(r));
   if (c.w > 0) lines.push('중량 ' + trimNum(c.w, 3) + 'g (' + trimNum(c.don, 3) + '돈)');
   lines.push('고객 매입금액 ' + KRW(c.pay) + '원');
   lines.push('앱 최종 판매금액 ' + KRW(c.finalPay) + '원 · 앱 판매금액(차감 전) ' + KRW(c.listPay) + '원');
@@ -5056,6 +5092,13 @@ panelBody.addEventListener('click', e => {
     return;
   }
 
+  const buyPayBtn = e.target.closest('[data-buy-pay]');
+  if (buyPayBtn) {
+    HG.buyPay = buyPayBtn.dataset.buyPay === '현금' ? '현금' : '이체';
+    $$('[data-buy-pay]').forEach(b => b.setAttribute('aria-pressed', b === buyPayBtn ? 'true' : 'false'));
+    return;
+  }
+
   const sf = e.target.closest('[data-sf]');
   if (sf) { HG.saleFilter = sf.dataset.sf || 'all'; HG.saleDel = null; renderSales(); return; }
 
@@ -5343,18 +5386,19 @@ function csvSalePack() {
 }
 
 function csvBuyPack() {
-  const rows = [['날짜', '시각', '품목/메모', '고객명', '연락처', '계좌번호', '매입사진', '중량(g)', '돈', '고객 매입금액(원)', '앱 최종 판매금액(원)', '앱 판매금액 차감전(원)', '매매차익(원)', '수수료 이익(원)', '총이익(원)', '이익률(%)']];
+  const rows = [['날짜', '시각', '품목/메모', '고객명', '연락처', '계좌번호', '지급방법', '매입사진', '중량(g)', '돈', '고객 매입금액(원)', '앱 최종 판매금액(원)', '앱 판매금액 차감전(원)', '매매차익(원)', '수수료 이익(원)', '총이익(원)', '이익률(%)']];
   const list = BUYS.slice().sort(hgSortRecs);
   let pay = 0, profit = 0, fee = 0, total = 0;
   list.forEach(r => {
     const c = buyCalc(r);
     pay += c.pay; profit += c.profit; fee += c.fee; total += c.total;
-    rows.push([r.date, hhmm(r.at), r.memo || '', r.name || '', r.phone || '', r.acct || '', r.photo ? '있음' : '',
+    rows.push([r.date, hhmm(r.at), r.memo || '', r.name || '', r.phone || '', r.acct || '', buyPayLabel(r),
+               r.photo ? '있음' : '',
                c.w ? c.w : '', c.w ? trimNum(c.don, 3) : '', c.pay, c.finalPay, c.listPay, c.profit, c.fee, c.total, c.rate.toFixed(2)]);
   });
   const rate = pay > 0 ? (total / pay * 100) : 0;
   rows.push([]);
-  rows.push(['합계', list.length + '건', '', '', '', '', '', '', '', pay, '', '', profit, fee, total, rate.toFixed(2)]);
+  rows.push(['합계', list.length + '건', '', '', '', '', '', '', '', '', pay, '', '', profit, fee, total, rate.toFixed(2)]);
   return { rows: rows, count: list.length, label: '매입 정산', name: '한국금거래소제천점_매입정산_' + todayKey() + '.csv' };
 }
 
