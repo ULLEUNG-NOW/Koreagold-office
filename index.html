@@ -2521,6 +2521,7 @@ function insPostsSet(n, src, keepInput) {
   const inp = $('#insaPosts');
   if (inp && !keepInput) inp.value = String(v);
   renderInsUploads();
+  if ($('#insStatsNote')) renderInsStats();
 }
 function applyInsStats(st) {
   if (!st || typeof st !== 'object') return false;
