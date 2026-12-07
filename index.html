@@ -700,6 +700,8 @@ body.bkopen{overflow:hidden}
 .paytag[data-p="이체"]{background:#eef7ef;color:#37704f}
 .paytag[data-p="현금"]{background:#fbf1e2;color:#8f6a28}
 .sc-main{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:6px;min-width:0}
+.sc-margin{margin:4px 0 0;font-size:11.8px;font-weight:600;color:#37704f;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.sc-margin b{color:#245a3d}
 .sc-name{font-size:13.2px;font-weight:700;color:#3d3323;letter-spacing:-.01em;word-break:break-word;overflow-wrap:anywhere;min-width:0}
 .sc-amt{font-size:14.5px;font-weight:800;color:#6b4d17;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.02em}
 .hg-day{
@@ -1099,6 +1101,10 @@ body.bkopen{overflow:hidden}
 .hgf .ins-tmain input.ins-goalin{flex:0 0 52px;width:52px;min-width:0;padding:3px 5px;border-radius:7px;font-size:11.5px;text-align:center;font-variant-numeric:tabular-nums;color:#6b4d17}
 .ins-tbtns{display:flex;gap:4px}
 .ins-num{padding:6px 7px;min-width:34px;font-size:11.5px;border-radius:9px}
+.insposts{display:flex;align-items:center;gap:6px;margin:0 0 8px;padding:8px 10px;border:1px solid var(--line-2);border-radius:12px;background:#fffefb}
+.insposts-l{flex:1 1 auto;font-size:12px;font-weight:700;color:#6d5b3d;letter-spacing:-.01em}
+.insposts input{flex:0 0 62px;width:62px;padding:6px 6px;border:1px solid var(--line);border-radius:9px;font-family:inherit;font-size:14px;font-weight:800;text-align:center;color:#6b4d17;font-variant-numeric:tabular-nums;background:#fff}
+.insposts input:focus{outline:none;border-color:#d4b276;box-shadow:0 0 0 3px rgba(196,151,74,.16)}
 .ins-hist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .ins-hrow{padding:9px 11px;border:1px solid var(--line-2);border-radius:11px;background:#fffefb}
 .ins-hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
@@ -2502,6 +2508,20 @@ const insStatsInfo = () => {
   const s = INSET && INSET.stats;
   return (s && typeof s === 'object' && !Array.isArray(s)) ? s : null;
 };
+const insPostsNow = () => {
+  const p = INSET && INSET.posts;
+  if (p && p.n != null && isFinite(Number(p.n))) return Math.max(0, Math.round(Number(p.n)));
+  const st = insStatsInfo();
+  return st && Number(st.posts) > 0 ? Math.round(Number(st.posts)) : 0;
+};
+function insPostsSet(n, src, keepInput) {
+  const v = Math.max(0, Math.round(Number(n) || 0));
+  INSET.posts = { n: v, at: Date.now(), src: src === 'stats' ? 'stats' : 'manual' };
+  saveInsSet();
+  const inp = $('#insaPosts');
+  if (inp && !keepInput) inp.value = String(v);
+  renderInsUploads();
+}
 function applyInsStats(st) {
   if (!st || typeof st !== 'object') return false;
   const upd = String(st.updated_at == null ? '' : st.updated_at).trim();
@@ -2519,6 +2539,7 @@ function applyInsStats(st) {
     saveInsFollowers();
   }
   INSET.stats = { followers: fol, posts: posts, updated_at: upd };
+  if (posts > 0) INSET.posts = { n: posts, at: Date.now(), src: 'stats' };
   saveInsSet();
   return true;
 }
@@ -2533,7 +2554,7 @@ async function fetchInsStats() {
     const st = j && j.jecheon_instanews;
     if (applyInsStats(st)) {
       if ($('#insStatsNote')) { renderInsStats(); renderInsFolList(); }
-      if ($('#insUpCount')) renderInsStats();
+      if ($('#insaPosts')) { const inp = $('#insaPosts'); if (inp) inp.value = String(insPostsNow()); renderInsUploads(); }
     }
   } catch (e) {
     /* 오프라인· 파일 직접 열기 등에서는 그냥 넘어감 */
@@ -2707,8 +2728,7 @@ function renderInsUploads() {
   if (!el) return;
   const cnt = $('#insUpCount');
   if (cnt) {
-    const st = insStatsInfo();
-    const posts = st && Number(st.posts) > 0 ? Math.round(Number(st.posts)) : 0;
+    const posts = insPostsNow();
     cnt.textContent = (INUPLOADS.length ? INUPLOADS.length + '건' : '') + (posts ? ' · 인스타 게시물 ' + insCount(posts) + '개' : '');
   }
   let list = INUPLOADS.slice().sort((a, b) => (a.date === b.date ? (b.at - a.at) : (a.date < b.date ? 1 : -1)));
@@ -2802,6 +2822,12 @@ function viewInstanews() {
 
   <section class="block">
     <h3><span>업로드 기록</span><em class="count" id="insUpCount"></em></h3>
+    <div class="insposts">
+      <span class="insposts-l">인스타 게시물 수</span>
+      <button class="ins-num" type="button" data-ins-posts="-1" aria-label="게시물 수 1 줄이기">−</button>
+      <input id="insaPosts" type="number" inputmode="numeric" min="0" step="1" value="${insPostsNow()}" aria-label="인스타 게시물 수">
+      <button class="ins-num" type="button" data-ins-posts="1" aria-label="게시물 수 1 늘리기">＋</button>
+    </div>
     <form class="hgf" data-form="insa-upload" autocomplete="off">
       <div class="hgf-row">
         <label for="insaDate">날짜</label>
@@ -3078,6 +3104,7 @@ function saleEditFormHTML(r) {
     efRow('날짜', `<input name="date" type="date" value="${esc(r.date)}" aria-label="판매 날짜">`) +
     efInput('제품명', 'name', r.name, { max: 40, ph: '예: 순금 3돈 반지' }) +
     efInput('판매금액', 'amount', toNum(r.amount) || '', { type: 'number', mode: 'numeric', min: 0, step: 1, ph: '0' }) +
+    efInput('마진(원)', 'margin', toNum(r.margin) || '', { type: 'number', mode: 'numeric', min: 0, step: 1, ph: '선택' }) +
     efSelect('결제', 'pay', PAYS, r.pay || '카드') +
     efInput('메모', 'memo', r.memo, { max: 60, ph: '메모 (선택)' }) +
     efBtns('sale', r.id));
@@ -3095,6 +3122,7 @@ function saleEditSave(f) {
   r.date = date;
   r.name = name;
   r.amount = amount;
+  r.margin = toNum(v('margin'));
   r.pay = PAYS.indexOf(v('pay')) >= 0 ? v('pay') : (r.pay || '카드');
   r.memo = v('memo');
   saveSales();
@@ -3857,6 +3885,7 @@ function hoegyeSalesHTML() {
       </div>
       <input id="saleName" type="text" maxlength="40" placeholder="제품명 (예: 순금 3돈 반지, 골드바 10g)" autocomplete="off" enterkeyhint="next" aria-label="제품명">
       <input id="saleAmount" class="big" type="number" inputmode="numeric" min="0" step="1" placeholder="판매금액 (원)" aria-label="판매금액">
+      <input id="saleMargin" type="number" inputmode="numeric" min="0" step="1" placeholder="마진 (원 · 선택)" aria-label="마진(원)">
       <p class="hgf-lbl">결제방법</p>
       <div class="paysel" role="group" aria-label="결제방법">
         ${PAYS.map(p => `<button class="paybtn" type="button" data-sale-pay="${esc(p)}" aria-pressed="${HG.pay === p ? 'true' : 'false'}">${esc(p)}</button>`).join('')}
@@ -3971,7 +4000,7 @@ function hoegyeMonthHTML() {
     <h3><span>월 마진 요약</span><em class="count" id="mthNowBadge"></em></h3>
     <div id="mthHero"></div>
     <div class="mth-cells" id="mthNowCells"></div>
-    <p class="note">총이익 = 매매차익 + 제천점 수수료 이익(1.5%). 판매 매출은 결제금액 합계로 따로 표시합니다.</p>
+    <p class="note">총이익 = 매매차익 + 제천점 수수료 이익(1.5%) + 판매 마진. 판매 매출은 결제금액 합계로 따로 표시합니다.</p>
   </section>
 
   <section class="block">
@@ -3997,13 +4026,14 @@ function hoegyeLegacyHTML() {
 
 function saleTotals(recs) {
   const by = { '카드': 0, '이체': 0, '현금': 0 };
-  let all = 0;
+  let all = 0, margin = 0;
   recs.forEach(r => {
     const a = toNum(r.amount);
     all += a;
+    margin += toNum(r.margin);
     if (by[r.pay] != null) by[r.pay] += a;
   });
-  return { all: all, by: by };
+  return { all: all, by: by, margin: margin };
 }
 
 function saleDayHead(date, recs) {
@@ -4018,6 +4048,7 @@ function saleDayHead(date, recs) {
 
 function saleCard(r) {
   const del = HG.saleDel === r.id;
+  const margin = toNum(r.margin);
   return `<article class="gh-card" data-salecard="${esc(r.id)}">
     <div class="hg-top">
       <b class="hg-time">${hgDateKey(r.date) ? `<span class="hg-md">${esc(hgDateKey(r.date))} (${esc(ghDayName(r.date).charAt(0))})</span> ` : ''}${esc(hhmm(r.at) || '—')}</b>
@@ -4027,6 +4058,7 @@ function saleCard(r) {
       <b class="sc-name">${esc(r.name || '(제품명 없음)')}</b>
       <em class="sc-amt">${KRW(r.amount)}원</em>
     </div>
+    ${margin > 0 ? `<p class="sc-margin">마진 <b>${KRW(margin)}원</b></p>` : ''}
     ${r.memo ? `<p class="hg-memo">${esc(r.memo)}</p>` : ''}
     <div class="gh-btns">
       <button class="btn" type="button" data-act="sale-copy" data-id="${esc(r.id)}">복사</button>
@@ -4308,17 +4340,19 @@ function mthPrevKey(m) {
 function mthStats(m) {
   const buys = BUYS.filter(r => mthKey(r.date) === m);
   const sales = SALES.filter(r => mthKey(r.date) === m);
-  let pay = 0, profit = 0, fee = 0, total = 0, w = 0;
+  let pay = 0, profit = 0, fee = 0, w = 0;
   buys.forEach(r => {
     const c = buyCalc(r);
-    pay += c.pay; profit += c.profit; fee += c.fee; total += c.total; w += c.w;
+    pay += c.pay; profit += c.profit; fee += c.fee; w += c.w;
   });
   const st = saleTotals(sales);
+  const saleMargin = st.margin;
+  const total = profit + fee + saleMargin;
   return {
     m: m, n: buys.length, saleN: sales.length, w: w,
     pay: pay, profit: profit, fee: fee, total: total,
     rate: pay > 0 ? (total / pay * 100) : 0,
-    saleSum: st.all
+    saleSum: st.all, saleMargin: saleMargin
   };
 }
 
@@ -4330,7 +4364,7 @@ function mthAll() {
 }
 
 function mthDayRows(m) {
-  const buys = {}, sales = {};
+  const buys = {}, sales = {}, margins = {};
   BUYS.forEach(r => {
     if (mthKey(r.date) !== m) return;
     const d = buys[r.date] || (buys[r.date] = { n: 0, total: 0 });
@@ -4340,6 +4374,7 @@ function mthDayRows(m) {
   SALES.forEach(r => {
     if (mthKey(r.date) !== m) return;
     sales[r.date] = (sales[r.date] || 0) + toNum(r.amount);
+    margins[r.date] = (margins[r.date] || 0) + toNum(r.margin);
   });
   const dates = {};
   Object.keys(buys).forEach(d => { dates[d] = 1; });
@@ -4347,8 +4382,9 @@ function mthDayRows(m) {
   return Object.keys(dates).sort().reverse().map(d => ({
     d: d,
     n: buys[d] ? buys[d].n : 0,
-    total: buys[d] ? buys[d].total : 0,
-    sale: sales[d] || 0
+    total: (buys[d] ? buys[d].total : 0) + (margins[d] || 0),
+    sale: sales[d] || 0,
+    margin: margins[d] || 0
   }));
 }
 
@@ -4366,7 +4402,7 @@ function renderMthHero(focus, months) {
   months.forEach(x => { byKey[x.m] = x; });
   const cur = byKey[focus] || mthStats(focus);
   const prevKey = mthPrevKey(focus);
-  const prev = byKey[prevKey] || { m: prevKey, n: 0, saleN: 0, w: 0, pay: 0, profit: 0, fee: 0, total: 0, rate: 0, saleSum: 0 };
+  const prev = byKey[prevKey] || { m: prevKey, n: 0, saleN: 0, w: 0, pay: 0, profit: 0, fee: 0, total: 0, rate: 0, saleSum: 0, saleMargin: 0 };
   if (badge) badge.textContent = mthLabel(focus) + ' 기준';
   if (box) {
     box.innerHTML = `<div class="mth-hero">
@@ -4387,6 +4423,7 @@ function renderMthHero(focus, months) {
       <div class="gh-cell"><b>${cur.n}건</b><small>매입 건수</small></div>
       <div class="gh-cell"><b>${KRW(cur.pay)}</b><small>매입금액</small></div>
       <div class="gh-cell"><b>${KRW(cur.saleSum)}</b><small>판매 매출</small></div>
+      <div class="gh-cell"><b>${KRW(cur.saleMargin)}</b><small>판매 마진</small></div>
       <div class="gh-cell"><b>${cur.rate.toFixed(2)}%</b><small>평균 이익률</small></div>`;
   }
 }
@@ -4404,13 +4441,14 @@ function mthCardHTML(st, maxTotal) {
     <div class="mth-cells">
       <div class="gh-cell"><b>${KRW(st.pay)}</b><small>매입금액</small></div>
       <div class="gh-cell"><b>${KRW(st.saleSum)}</b><small>판매 매출</small></div>
+      <div class="gh-cell"><b>${KRW(st.saleMargin)}</b><small>판매 마진</small></div>
       <div class="gh-cell"><b>${KRW(st.profit)}</b><small>매매차익</small></div>
       <div class="gh-cell"><b>${KRW(st.fee)}</b><small>수수료 이익</small></div>
     </div>
     ${open ? (days.length
       ? `<div class="mth-days">${days.map(d => `<div class="mth-day">
           <span>${esc(hgDateKey(d.d))} <i>${esc(ghDayName(d.d).charAt(0))}</i></span>
-          <em>${[d.n > 0 ? '매입 ' + d.n + '건' : '', d.sale > 0 ? '판매 ' + KRW(d.sale) + '원' : ''].filter(Boolean).join(' · ') || '기록'}</em>
+          <em>${[d.n > 0 ? '매입 ' + d.n + '건' : '', d.sale > 0 ? '판매 ' + KRW(d.sale) + '원' : '', d.margin > 0 ? '마진 ' + KRW(d.margin) + '원' : ''].filter(Boolean).join(' · ') || '기록'}</em>
           <b>${d.total > 0 ? KRW(d.total) + '원' : '—'}</b>
         </div>`).join('')}</div>`
       : '<p class="note">이 달에 남긴 날짜별 기록이 없습니다.</p>')
@@ -4458,7 +4496,7 @@ function renderHoegye() {
 }
 
 function saleSave() {
-  const nameEl = $('#saleName'), amtEl = $('#saleAmount'), memoEl = $('#saleMemo'), dateEl = $('#saleDate');
+  const nameEl = $('#saleName'), amtEl = $('#saleAmount'), memoEl = $('#saleMemo'), dateEl = $('#saleDate'), mgnEl = $('#saleMargin');
   if (!nameEl || !amtEl) return;
   const name = String(nameEl.value || '').trim();
   const amount = toNum(amtEl.value);
@@ -4466,13 +4504,14 @@ function saleSave() {
   if (!(amount > 0)) { toast('판매금액을 넣어 주세요.'); amtEl.focus(); return; }
   let date = String(dateEl && dateEl.value || '');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) date = todayKey();
-  SALES.unshift({ id: uid(), date: date, at: Date.now(), name: name, amount: amount, pay: HG.pay, memo: String(memoEl && memoEl.value || '').trim() });
+  SALES.unshift({ id: uid(), date: date, at: Date.now(), name: name, amount: amount, margin: toNum(mgnEl && mgnEl.value), pay: HG.pay, memo: String(memoEl && memoEl.value || '').trim() });
   if (SALES.length > 2000) SALES.length = 2000;
   saveSales();
   HG.saleFilter = date;
   HG.saleDel = null;
   nameEl.value = '';
   amtEl.value = '';
+  if (mgnEl) mgnEl.value = '';
   if (memoEl) memoEl.value = '';
   renderSales();
   renderMonths();
@@ -4531,6 +4570,7 @@ function buySave(opts) {
 function saleCopyText(r) {
   const lines = ['[판매] ' + ghDateLabel(r.date) + ' ' + hhmm(r.at) + ' · ' + (r.pay || '')];
   lines.push((r.name || '') + ' · ' + KRW(r.amount) + '원');
+  if (toNum(r.margin) > 0) lines.push('마진 ' + KRW(r.margin) + '원');
   if (r.memo) lines.push(r.memo);
   return lines.join('\n');
 }
@@ -5222,6 +5262,10 @@ panelBody.addEventListener('change', e => {
     renderInsTasks();
     return;
   }
+  if (t.id === 'insaPosts') {
+    insPostsSet(toNum(t.value), 'manual', true);
+    return;
+  }
   if (t.hasAttribute && t.hasAttribute('data-ins-goal')) {
     const k = t.getAttribute('data-ins-goal');
     const rec = insT(INS.taskDate);
@@ -5247,6 +5291,13 @@ panelBody.addEventListener('click', e => {
   if (stageBtn) {
     INS.status = stageBtn.getAttribute('data-insa-stage');
     $$('[data-insa-stage]').forEach(b => b.setAttribute('aria-pressed', b === stageBtn ? 'true' : 'false'));
+    return;
+  }
+
+  const postsBtn = e.target.closest('[data-ins-posts]');
+  if (postsBtn) {
+    const d = Number(postsBtn.getAttribute('data-ins-posts')) || 0;
+    insPostsSet(insPostsNow() + d);
     return;
   }
 
@@ -5455,15 +5506,15 @@ function csvText(rows) {
 }
 
 function csvSalePack() {
-  const rows = [['날짜', '시각', '제품명', '판매금액(원)', '결제방법', '메모']];
+  const rows = [['날짜', '시각', '제품명', '판매금액(원)', '마진(원)', '결제방법', '메모']];
   const list = SALES.slice().sort(hgSortRecs);
   list.forEach(r => {
-    rows.push([r.date, hhmm(r.at), r.name || '', toNum(r.amount), r.pay || '', r.memo || '']);
+    rows.push([r.date, hhmm(r.at), r.name || '', toNum(r.amount), toNum(r.margin), r.pay || '', r.memo || '']);
   });
   const t = saleTotals(list);
   rows.push([]);
-  rows.push(['합계', list.length + '건', '', t.all, '', '']);
-  PAYS.forEach(p => rows.push(['  ' + p, '', '', t.by[p], '', '']));
+  rows.push(['합계', list.length + '건', '', t.all, t.margin, '', '']);
+  PAYS.forEach(p => rows.push(['  ' + p, '', '', t.by[p], '', '', '']));
   return { rows: rows, count: list.length, label: '판매 기록', name: '한국금거래소제천점_판매기록_' + todayKey() + '.csv' };
 }
 
