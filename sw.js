@@ -1,6 +1,6 @@
 /* 한국금거래소 제천점 사무실 · 오프라인 캐시 서비스워커
    앱 설치 배너/설치 요건 충족 + 비행기모드 등에서도 마지막 화면을 연다. */
-const CACHE = 'koreagold-jecheon-office-v11';
+const CACHE = 'koreagold-jecheon-office-v12';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {

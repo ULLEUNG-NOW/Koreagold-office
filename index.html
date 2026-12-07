@@ -5247,6 +5247,10 @@ panelBody.addEventListener('input', e => {
     saveTimers.insta = setTimeout(() => { saveInsTasks(); flashBadge('insta'); renderInsTaskHist(); }, 500);
     return;
   }
+  if (t.id === 'insaPosts') {
+    insPostsSet(toNum(t.value), 'manual', true);
+    return;
+  }
 });
 
 panelBody.addEventListener('change', e => {
