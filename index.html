@@ -955,6 +955,7 @@ body.bkopen{overflow:hidden}
 .photoPick input[type=file]{
   position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0;padding:0;border:0;
 }
+.photoRow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pp-ico{font-size:15px;line-height:1;flex:0 0 auto}
 .pp-t{font-size:12.6px;font-weight:600;color:#6b5533;letter-spacing:-.01em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chipn{
@@ -2132,8 +2133,7 @@ function ordSave() {
   if (amtEl) amtEl.value = '';
   if (depEl) depEl.value = '';
   if (dueEl) dueEl.value = '';
-  const ph = $('#ordPhoto');
-  if (ph) ph.value = '';
+  ['#ordPhoto','#ordPhotoCam'].forEach(s => { const el = $(s); if (el) el.value = ''; });
   renderOrdPhotoPrev();
   renderOrders();
   toast('주문·수리 접수를 저장했어요.');
@@ -2297,12 +2297,19 @@ function viewSangdam() {
       <p class="hgf-lbl">금액 · 선금 <small>선택</small></p>
       <input id="ordAmount" type="number" inputmode="numeric" min="0" step="1" placeholder="금액 (원)" aria-label="금액">
       <input id="ordDeposit" type="number" inputmode="numeric" min="0" step="1" placeholder="선금 (원)" aria-label="선금">
-      <p class="hgf-lbl">사진 <small>휴대폰 카메라로 바로 찍거나 앨범에서 고릅니다 · 640px JPEG로 줄여 저장</small></p>
-      <label class="photoPick" for="ordPhoto" id="ordPhotoPick">
-        <input id="ordPhoto" type="file" accept="image/*" capture="environment" aria-label="사진 촬영 또는 선택">
-        <span class="pp-ico" aria-hidden="true">📷</span>
-        <span class="pp-t">사진 찍기 · 앨범에서 고르기</span>
-      </label>
+      <p class="hgf-lbl">사진 <small>카메라로 바로 찍거나 갤러리에서 고릅니다 · 640px JPEG로 줄여 저장</small></p>
+      <div class="photoRow">
+        <label class="photoPick" for="ordPhotoCam" id="ordPhotoPick">
+          <input id="ordPhotoCam" type="file" accept="image/*" capture="environment" aria-label="사진 찍기">
+          <span class="pp-ico" aria-hidden="true">📷</span>
+          <span class="pp-t">사진 찍기</span>
+        </label>
+        <label class="photoPick" for="ordPhoto">
+          <input id="ordPhoto" type="file" accept="image/*" aria-label="갤러리에서 고르기">
+          <span class="pp-ico" aria-hidden="true">🖼️</span>
+          <span class="pp-t">갤러리에서 고르기</span>
+        </label>
+      </div>
       <div id="ordPhotoPrev" class="ordprev"></div>
       <button class="btn primary" type="submit">접수 저장</button>
     </form>
@@ -3786,12 +3793,19 @@ function hoegyeBuyHTML() {
       <input id="buyPhone" type="tel" inputmode="tel" maxlength="20" placeholder="010-0000-0000" autocomplete="off" aria-label="고객 연락처">
       <p class="hgf-lbl">계좌번호 <small>은행명 + 계좌번호 (고객에게 입금할 곳)</small></p>
       <input id="buyAcct" type="text" maxlength="40" placeholder="예: 국민 123-45-678901" autocomplete="off" aria-label="계좌번호">
-      <p class="hgf-lbl">매입 사진 <small>카메라 촬영 또는 앨범 · 640px JPEG로 줄여 저장</small></p>
-      <label class="photoPick" for="buyPhoto">
-        <input id="buyPhoto" type="file" accept="image/*" capture="environment" aria-label="매입 사진 촬영 또는 선택">
-        <span class="pp-ico" aria-hidden="true">📷</span>
-        <span class="pp-t">사진 찍기 · 앨범에서 고르기</span>
-      </label>
+      <p class="hgf-lbl">매입 사진 <small>카메라로 찍거나 갤러리에서 고릅니다 · 640px JPEG로 줄여 저장</small></p>
+      <div class="photoRow">
+        <label class="photoPick" for="buyPhotoCam">
+          <input id="buyPhotoCam" type="file" accept="image/*" capture="environment" aria-label="매입 사진 찍기">
+          <span class="pp-ico" aria-hidden="true">📷</span>
+          <span class="pp-t">사진 찍기</span>
+        </label>
+        <label class="photoPick" for="buyPhoto">
+          <input id="buyPhoto" type="file" accept="image/*" aria-label="매입 사진 갤러리에서 고르기">
+          <span class="pp-ico" aria-hidden="true">🖼️</span>
+          <span class="pp-t">갤러리에서 고르기</span>
+        </label>
+      </div>
       <div id="buyPhotoPrev" class="ordprev"></div>
       <p class="hgf-lbl">금방금방 앱 1g 시세 <small>넣으면 앱 판매금액·수수료·최종금액을 자동으로 채웁니다</small></p>
       <input id="buyPriceG" type="number" inputmode="numeric" min="0" step="1" placeholder="예: 167400" aria-label="금방금방 앱 1g 시세">
@@ -4394,6 +4408,8 @@ function buySave(opts) {
   if (phoneEl) phoneEl.value = '';
   if (acctEl) acctEl.value = '';
   if (photoEl) photoEl.value = '';
+  const camEl = $('#buyPhotoCam');
+  if (camEl) camEl.value = '';
   renderBuyPhotoPrev();
   if (memoEl) memoEl.value = '';
   renderBuyViews();
@@ -4626,7 +4642,7 @@ panelBody.addEventListener('change', e => {
     renderGamjeongHistory();
     return;
   }
-  if (t.id === 'buyPhoto') {
+  if (t.id === 'buyPhoto' || t.id === 'buyPhotoCam') {
     const f = t.files && t.files[0];
     if (!f) return;
     toast('사진을 줄이는 중…');
@@ -4638,7 +4654,7 @@ panelBody.addEventListener('change', e => {
     });
     return;
   }
-  if (t.id === 'ordPhoto') {
+  if (t.id === 'ordPhoto' || t.id === 'ordPhotoCam') {
     const f = t.files && t.files[0];
     if (!f) return;
     toast('사진을 줄이는 중…');
@@ -4918,8 +4934,8 @@ panelBody.addEventListener('click', e => {
     }
     if (a === 'ord-photo') { ordPhotoView(act.dataset.id); return; }
     if (a === 'buy-photo') { buyPhotoView(act.dataset.id); return; }
-    if (a === 'buy-photo-clear') { BUYF.photo = ''; renderBuyPhotoPrev(); const bp = $('#buyPhoto'); if (bp) bp.value = ''; return; }
-    if (a === 'ord-photo-clear') { ORD.photo = ''; renderOrdPhotoPrev(); const ph = $('#ordPhoto'); if (ph) ph.value = ''; return; }
+    if (a === 'buy-photo-clear') { BUYF.photo = ''; renderBuyPhotoPrev(); ['#buyPhoto','#buyPhotoCam'].forEach(s => { const el = $(s); if (el) el.value = ''; }); return; }
+    if (a === 'ord-photo-clear') { ORD.photo = ''; renderOrdPhotoPrev(); ['#ordPhoto','#ordPhotoCam'].forEach(s => { const el = $(s); if (el) el.value = ''; }); return; }
     if (a === 'ord-del') {
       const id = act.dataset.id;
       if (ORD.del !== id) {
@@ -5525,7 +5541,9 @@ window.__office = { open: openRoom, close: closeRoom, state: S, rooms: ROOMS, in
 /* PWA: 오프라인 캐시 서비스워커 등록 (홈 화면 앱 설치 요건) */
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('sw.js').catch(function () {});
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
+      .then(function (reg) { if (reg && reg.update) reg.update(); })
+      .catch(function () {});
   });
 }
 </script>
