@@ -973,7 +973,31 @@ body.bkopen{overflow:hidden}
   background:rgba(24,16,4,.86);opacity:0;pointer-events:none;transition:opacity .22s;
 }
 .photoview.show{opacity:1;pointer-events:auto}
-.photoview img{max-width:100%;max-height:88vh;border-radius:12px;box-shadow:0 20px 50px -10px rgba(0,0,0,.6)}
+.photoview img{max-width:100%;max-height:88vh;border-radius:12px;box-shadow:0 20px 50px -10px rgba(0,0,0,.6);touch-action:pan-y}
+.pv-btn{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(22,15,4,.6);color:#fff;font-size:26px;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
+.pv-slot{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:calc(100% - 96px);max-width:720px;display:flex;justify-content:center;pointer-events:none}
+.pv-btn:hover{background:rgba(22,15,4,.82)}
+.pv-btn[hidden]{display:none}
+#photoViewPrev{left:8px}
+#photoViewNext{right:8px}
+.pv-idx{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);padding:4px 12px;border-radius:999px;background:rgba(0,0,0,.5);color:#f6ecd8;font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.pv-idx[hidden]{display:none}
+.pv-x{position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(22,15,4,.6);color:#fff;font-size:17px;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0}
+/* 여러 장 사진 — 목록 썸네일 줄 · 입력 미리보기 그리드 */
+.ord-thumbs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ord-thumbs .ord-thumb{margin-top:0;width:70px;flex:0 0 auto}
+.ord-thumbs .ord-thumb img{width:70px;height:70px;max-height:none}
+.ord-thumbn{margin:4px 0 0;font-size:11px;color:#a3937a}
+.ordprev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:6px}
+.ordprev-cell{position:relative;border:1px solid var(--line-2);border-radius:10px;overflow:hidden;background:#fffefb;line-height:0}
+.ordprev-cell img{display:block;width:100%;height:66px;object-fit:cover}
+.ordprev-open{display:block;width:100%;padding:0;border:0;background:transparent;line-height:0;cursor:zoom-in}
+.ordprev-x{position:absolute;top:3px;right:3px;width:21px;height:21px;padding:0;border-radius:50%;border:1px solid rgba(0,0,0,.14);background:rgba(255,255,255,.95);color:#a4453a;font-size:14px;font-weight:800;line-height:1;display:grid;place-items:center;cursor:pointer}
+.ordprev-x:hover{background:#ffece7;color:#8c2f22}
+.ordprev-bar{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:11.4px;color:#9a8b73;font-variant-numeric:tabular-nums}
+.ordprev-bar .iconbtn{margin-left:auto}
+.ordprev-hint{margin:0;font-size:10.8px;color:#a3937a}
+.ordprev-hint:empty{display:none}
 
 /* ---------- desktop ---------- */
 @media (min-width:900px){
@@ -1237,7 +1261,13 @@ body.bkopen{overflow:hidden}
     </div>
   </div>
 </div>
-<div class="photoview" id="photoView" aria-hidden="true"><img id="photoViewImg" alt="첨부 사진 크게 보기"></div>
+<div class="photoview" id="photoView" aria-hidden="true" role="dialog" aria-label="첨부 사진 크게 보기">
+  <button class="pv-x" id="photoViewClose" type="button" aria-label="사진 닫기">✕</button>
+  <button class="pv-btn" id="photoViewPrev" type="button" aria-label="이전 사진" hidden>‹</button>
+  <div class="pv-slot"><img id="photoViewImg" alt="첨부 사진 크게 보기"></div>
+  <button class="pv-btn" id="photoViewNext" type="button" aria-label="다음 사진" hidden>›</button>
+  <span class="pv-idx" id="photoViewIdx" hidden></span>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <noscript><p style="max-width:640px;margin:20px auto;padding:16px;background:#fff;border-radius:12px;font-size:14px">이 페이지는 자바스크립트가 필요합니다. 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
@@ -1371,9 +1401,9 @@ const HG = {
   tab: 'sales', pay: '카드', buyPay: '이체', saleFilter: 'all', buyFilter: 'all', saleDel: null, buyDel: null,
   buyView: 'date', custOpen: '', custQ: '', mthSel: '', mthOpen: ''
 };
-const BUYF = { photo: '' };
-const SALEF = { photo: '' };          // 판매실 신규 입력에 붙인 사진 (저장 전)
-const SALEE = { id: '', photo: '' };  // 판매실 수정 폼에서 바꾸는 사진 (저장 전)
+const BUYF = { photos: [] };
+const SALEF = { photos: [] };          // 판매실 신규 입력에 붙인 사진 (저장 전, 여러 장)
+const EDITP = { kind: '', id: '', photos: [] };  // 수정 폼에서 바꾸는 사진 (저장 전, 여러 장)
 
 /* ---------------- 상담실 주문·수리 (localStorage kgj.sangdam.orders) ---------------- */
 const ORD_KEY = 'sangdam.orders';
@@ -1383,7 +1413,7 @@ let ORDERS = store.get(ORD_KEY, []);
 if (!Array.isArray(ORDERS)) ORDERS = [];
 ORDERS = ORDERS.filter(r => r && typeof r === 'object' && r.id);
 const saveOrders = () => store.set(ORD_KEY, ORDERS);
-const ORD = { kind: '주문', filter: 'all', del: null, photo: '', pay: '카드' };
+const ORD = { kind: '주문', filter: 'all', del: null, photos: [], pay: '카드' };
 
 /* ---------------- 방 좌표 (이미지에서 측정한 백분율) ---------------- */
 const ROOMS = [
@@ -1964,7 +1994,7 @@ function gjSave() {
     name: custName,
     phone: String(phoneEl && phoneEl.value || '').trim(),
     acct: String(acctEl && acctEl.value || '').trim(),
-    photo: '',
+    photos: [],
     w: t.g, pay: pay, fin: fin, list: list
   });
   if (BUYS.length > 2000) BUYS.length = 2000;
@@ -2035,7 +2065,7 @@ function ordCard(o) {
     </div>
     <p class="ord-item">${esc(o.item || '')}</p>
     <p class="ord-meta">접수 ${esc(ordDateTxt(o.inDate))}${o.dueDate ? ' · 예정 ' + esc(ordDateTxt(o.dueDate)) : ''}${money.length ? ' · ' + esc(money.join(' · ')) : ''} · <span class="paytag" data-p="${esc(ordPayLabel(o))}">${esc(ordPayLabel(o))}</span></p>
-    ${o.photo ? `<button class="ord-thumb" type="button" data-act="ord-photo" data-id="${esc(o.id)}" aria-label="첨부 사진 크게 보기"><img src="${esc(o.photo)}" alt="첨부 사진"></button>` : ''}
+    ${photoStripHTML(getPhotos(o), 'ord', o.id)}
     <div class="gh-btns">
       ${phone ? `<a class="btn" href="tel:${esc(phone)}">전화</a>` : ''}
       ${editBtn('ord', o.id)}
@@ -2077,12 +2107,109 @@ function renderOrders() {
   list.innerHTML = html;
 }
 
-function renderOrdPhotoPrev() {
-  const box = $('#ordPhotoPrev');
-  if (!box) return;
-  box.innerHTML = ORD.photo
-    ? `<div class="ordprev-in"><img src="${esc(ORD.photo)}" alt="첨부 사진 미리보기"><button class="iconbtn" type="button" data-act="ord-photo-clear">사진 빼기</button></div>`
-    : '';
+/* ---------------- 사진 여러 장 (기존 1장짜리 기록과 호환) ---------------- */
+const PHOTO_MAX = 10;   // 한 기록에 넣을 수 있는 사진 수 (localStorage 보호)
+function getPhotos(item) {
+  if (!item || typeof item !== 'object') return [];
+  let list = [];
+  if (Array.isArray(item.photos)) list = item.photos;
+  else if (typeof item.photo === 'string' && item.photo) list = [item.photo];  // 옛 1장짜리 기록
+  return list.filter(s => typeof s === 'string' && s).slice(0, PHOTO_MAX);
+}
+function setPhotos(item, list) {
+  if (!item) return [];
+  const out = (list || []).filter(s => typeof s === 'string' && s).slice(0, PHOTO_MAX);
+  item.photos = out;
+  // 옛 1장짜리 칸(photo)은 남기지 않아 저장 공간을 아깝게 쓰지 않는다
+  try { delete item.photo; } catch (e) { item.photo = ''; }
+  return out;
+}
+function photoCount(item) { return getPhotos(item).length; }
+
+const PHOTO_DRAFT = {
+  ord: () => ORD, sale: () => SALEF, buy: () => BUYF,
+  'ord-edit': () => EDITP, 'sale-edit': () => EDITP, 'buy-edit': () => EDITP
+};
+const PHOTO_PREV_BOX = {
+  ord: 'ordPhotoPrev', sale: 'salePhotoPrev', buy: 'buyPhotoPrev',
+  'ord-edit': 'ordEditPhotoPrev', 'sale-edit': 'saleEditPhotoPrev', 'buy-edit': 'buyEditPhotoPrev'
+};
+const PHOTO_INPUTS = {
+  ordPhoto: 'ord', ordPhotoCam: 'ord',
+  salePhoto: 'sale', salePhotoCam: 'sale',
+  buyPhoto: 'buy', buyPhotoCam: 'buy',
+  ordEditPhoto: 'ord-edit', ordEditPhotoCam: 'ord-edit',
+  saleEditPhoto: 'sale-edit', saleEditPhotoCam: 'sale-edit',
+  buyEditPhoto: 'buy-edit', buyEditPhotoCam: 'buy-edit'
+};
+function photoDraft(kind) { const g = PHOTO_DRAFT[kind]; return g ? g() : null; }
+
+// 입력 칸에 깔리는 미리보기 (사진마다 ×로 하나씩 빼기 · 전체 빼기)
+function photoPrevHTML(kind, list) {
+  if (!list || !list.length) return '';
+  const cells = list.map((src, i) =>
+    `<div class="ordprev-cell">
+      <button class="ordprev-open" type="button" data-act="${kind}-photo-open" data-i="${i}" aria-label="사진 ${i + 1} 크게 보기"><img src="${esc(src)}" alt="사진 ${i + 1} 미리보기"></button>
+      <button class="ordprev-x" type="button" data-act="${kind}-photo-del" data-i="${i}" aria-label="사진 ${i + 1} 빼기">×</button>
+    </div>`).join('');
+  return `<div class="ordprev-grid">${cells}</div>
+    <div class="ordprev-bar"><span>${list.length}장 / 최대 ${PHOTO_MAX}장</span><button class="iconbtn" type="button" data-act="${kind}-photo-clear">${list.length > 1 ? '전체 빼기' : '사진 빼기'}</button></div>`;
+}
+
+// 목록 카드의 썸네일 줄 (누르면 확대 · 여러 장은 넘겨 보기)
+function photoStripHTML(list, kind, id) {
+  if (!list || !list.length) return '';
+  const thumbs = list.map((src, i) =>
+    `<button class="ord-thumb" type="button" data-act="${kind}-photo" data-id="${esc(id)}" data-i="${i}" aria-label="사진 ${i + 1} 크게 보기"><img src="${esc(src)}" alt="첨부 사진 ${i + 1}"></button>`).join('');
+  return `<div class="ord-thumbs">${thumbs}</div>` + (list.length > 1 ? `<p class="ord-thumbn">사진 ${list.length}장 · 눌러서 크게 보기</p>` : '');
+}
+
+function renderPhotoPrev(kind) {
+  const d = photoDraft(kind);
+  const box = $('#' + (PHOTO_PREV_BOX[kind] || ''));
+  if (!box || !d) return;
+  box.innerHTML = photoPrevHTML(kind, getPhotos(d));
+}
+function renderOrdPhotoPrev() { renderPhotoPrev('ord'); }
+function renderSalePhotoPrev() { renderPhotoPrev('sale'); }
+function renderBuyPhotoPrev() { renderPhotoPrev('buy'); }
+function renderEditPhotoPrev() { renderPhotoPrev((EDITP.kind || 'sale') + '-edit'); }
+
+// 사진 찍기(1장)나 갤러리에서 여러 장 고르기를 기존 사진 뒤에 쌓는다
+function addPhotosFromInput(input, draft, render) {
+  if (!input || !draft) return;
+  const files = Array.prototype.slice.call(input.files || []).filter(f => f && (!f.type || /^image\//i.test(f.type)));
+  try { input.value = ''; } catch (e) {}   // 같은 사진을 다시 골라도 들어가게 비운다
+  if (!files.length) { toast('사진 파일을 골라 주세요.'); return; }
+  if (!Array.isArray(draft.photos)) draft.photos = getPhotos(draft);
+  const room = PHOTO_MAX - draft.photos.length;
+  if (room <= 0) { toast('사진은 한 기록에 ' + PHOTO_MAX + '장까지 넣을 수 있어요.'); return; }
+  const use = files.slice(0, room);
+  if (files.length > room) toast('사진은 ' + PHOTO_MAX + '장까지라 ' + room + '장만 넣었어요.');
+  toast('사진을 줄이는 중… (' + use.length + '장)');
+  let i = 0, added = 0;
+  const step = () => {
+    if (i >= use.length) {
+      render();
+      toast(added ? ('사진 ' + added + '장을 넣었어요 · 모두 ' + draft.photos.length + '장') : '사진을 읽지 못했어요.');
+      return;
+    }
+    const f = use[i++];
+    compressImage(f, uri => {
+      if (uri) { draft.photos.push(uri); added++; render(); }
+      step();
+    });
+  };
+  step();
+}
+
+function handlePhotoInput(input) {
+  const kind = input && PHOTO_INPUTS[input.id];
+  if (!kind) return false;
+  const d = photoDraft(kind);
+  if (!d) return false;
+  addPhotosFromInput(input, d, () => renderPhotoPrev(kind));
+  return true;
 }
 
 function compressImage(file, cb) {
@@ -2134,18 +2261,20 @@ function ordSave() {
   const dueRaw = String(dueEl && dueEl.value || '');
   const due = /^\d{4}-\d{2}-\d{2}$/.test(dueRaw) ? dueRaw : '';
   const phoneEl = $('#ordPhone'), amtEl = $('#ordAmount'), depEl = $('#ordDeposit');
-  ORDERS.unshift({
+  const rec = {
     id: uid(), kind: ORD.kind, inDate: inDate, dueDate: due,
     name: name, phone: String(phoneEl && phoneEl.value || '').trim(), item: item,
     amount: toNum(amtEl && amtEl.value), deposit: toNum(depEl && depEl.value),
     pay: ORD.pay,
-    status: '접수', photo: ORD.photo || '', at: Date.now()
-  });
+    status: '접수', at: Date.now()
+  };
+  setPhotos(rec, ORD.photos);
+  ORDERS.unshift(rec);
   if (ORDERS.length > 500) ORDERS.length = 500;
   saveOrders();
   ORD.filter = 'all';
   ORD.del = null;
-  ORD.photo = '';
+  ORD.photos = [];
   nameEl.value = '';
   itemEl.value = '';
   if (phoneEl) phoneEl.value = '';
@@ -2181,69 +2310,67 @@ function ordCopyText(o) {
   return lines.join('\n');
 }
 
-function photoViewOpen(src) {
-  const box = $('#photoView'), img = $('#photoViewImg');
-  if (!src || !box || !img) return;
-  img.src = src;
+const PV = { list: [], i: 0 };
+function photoViewOpen(src, index) {
+  const list = (Array.isArray(src) ? src : (src ? [src] : [])).filter(s => typeof s === 'string' && s);
+  const box = $('#photoView');
+  if (!list.length || !box) return;
+  PV.list = list;
+  PV.i = Math.max(0, Math.min(list.length - 1, Number(index) || 0));
+  photoViewSync();
   box.classList.add('show');
   box.setAttribute('aria-hidden', 'false');
 }
+function photoViewSync() {
+  const img = $('#photoViewImg'), idx = $('#photoViewIdx'), prev = $('#photoViewPrev'), next = $('#photoViewNext');
+  if (!img) return;
+  img.src = PV.list[PV.i] || '';
+  const many = PV.list.length > 1;
+  if (idx) { idx.textContent = many ? (PV.i + 1) + ' / ' + PV.list.length : ''; idx.hidden = !many; }
+  if (prev) prev.hidden = !many;
+  if (next) next.hidden = !many;
+}
+function photoViewStep(d) {
+  if (PV.list.length < 2) return;
+  PV.i = (PV.i + d + PV.list.length) % PV.list.length;
+  photoViewSync();
+}
 
-function ordPhotoView(id) {
+function ordPhotoView(id, i) {
   const o = ORDERS.filter(x => x.id === id)[0];
-  if (o && o.photo) photoViewOpen(o.photo);
+  if (o) photoViewOpen(getPhotos(o), i);
 }
 
-function buyPhotoView(id) {
+function buyPhotoView(id, i) {
   const r = BUYS.filter(x => x.id === id)[0];
-  if (r && r.photo) photoViewOpen(r.photo);
+  if (r) photoViewOpen(getPhotos(r), i);
 }
 
-function salePhotoView(id) {
+function salePhotoView(id, i) {
   const r = SALES.filter(x => x.id === id)[0];
-  if (r && r.photo) photoViewOpen(r.photo);
+  if (r) photoViewOpen(getPhotos(r), i);
 }
 
-function renderBuyPhotoPrev() {
-  const box = $('#buyPhotoPrev');
-  if (!box) return;
-  box.innerHTML = BUYF.photo
-    ? `<div class="ordprev-in"><img src="${esc(BUYF.photo)}" alt="매입 사진 미리보기"><button class="iconbtn" type="button" data-act="buy-photo-clear">사진 빼기</button></div>`
-    : '';
-}
+function renderSaleEditPhotoPrev() { renderEditPhotoPrev(); }
 
-function renderSalePhotoPrev() {
-  const box = $('#salePhotoPrev');
-  if (!box) return;
-  box.innerHTML = SALEF.photo
-    ? `<div class="ordprev-in"><img src="${esc(SALEF.photo)}" alt="판매 사진 미리보기"><button class="iconbtn" type="button" data-act="sale-photo-clear">사진 빼기</button></div>`
-    : '';
-}
-
-function renderSaleEditPhotoPrev() {
-  const box = $('#saleEditPhotoPrev');
-  if (!box) return;
-  box.innerHTML = SALEE.photo
-    ? `<div class="ordprev-in"><img src="${esc(SALEE.photo)}" alt="판매 사진 미리보기"><button class="iconbtn" type="button" data-act="sale-edit-photo-clear">사진 빼기</button></div>`
-    : '';
-}
-
-function saleEditPhotoField(r) {
-  const src = SALEE.id === r.id ? SALEE.photo : String(r.photo || '');
-  return `<p class="ef-lbl">판매 사진 <small>찍거나 골라 새로 넣기 · 빼기</small></p>
+// 수정 폼 안의 사진 칸 (여러 장 · 한 장씩 빼기 · 전체 빼기)
+function editPhotoFieldHTML(kind) {
+  const boxId = PHOTO_PREV_BOX[kind + '-edit'];
+  return `<p class="ef-lbl">사진 <small>찍거나 골라 여러 장 붙이기 · ×로 한 장씩 빼기</small></p>
     <div class="photoRow">
-      <label class="photoPick" for="saleEditPhotoCam">
-        <input id="saleEditPhotoCam" type="file" accept="image/*" capture="environment" aria-label="판매 사진 찍기">
+      <label class="photoPick" for="${kind}EditPhotoCam">
+        <input id="${kind}EditPhotoCam" type="file" accept="image/*" capture="environment" aria-label="사진 찍기">
         <span class="pp-ico" aria-hidden="true">📷</span>
         <span class="pp-t">사진 찍기</span>
       </label>
-      <label class="photoPick" for="saleEditPhoto">
-        <input id="saleEditPhoto" type="file" accept="image/*" aria-label="판매 사진 갤러리에서 고르기">
+      <label class="photoPick" for="${kind}EditPhoto">
+        <input id="${kind}EditPhoto" type="file" accept="image/*" multiple aria-label="갤러리에서 고르기">
         <span class="pp-ico" aria-hidden="true">🖼️</span>
         <span class="pp-t">갤러리에서 고르기</span>
       </label>
     </div>
-    <div id="saleEditPhotoPrev" class="ordprev">${src ? `<div class="ordprev-in"><img src="${esc(src)}" alt="판매 사진 미리보기"><button class="iconbtn" type="button" data-act="sale-edit-photo-clear">사진 빼기</button></div>` : ''}</div>`;
+    <div id="${boxId}" class="ordprev">${photoPrevHTML(kind + '-edit', getPhotos(EDITP))}</div>
+    <p class="ordprev-hint">‘수정 저장’을 눌러야 기록에 반영돼요.</p>`;
 }
 
 function ordPhotoClose() {
@@ -2360,7 +2487,7 @@ function viewSangdam() {
       <div class="paysel" role="group" aria-label="결제 방법">
         ${ORD_PAYS.map(p => `<button class="paybtn" type="button" data-ord-pay="${esc(p)}" aria-pressed="${ORD.pay === p ? 'true' : 'false'}">${esc(p)}</button>`).join('')}
       </div>
-      <p class="hgf-lbl">사진 <small>카메라로 바로 찍거나 갤러리에서 고릅니다 · 640px JPEG로 줄여 저장</small></p>
+      <p class="hgf-lbl">사진 <small>찍거나 갤러리에서 여러 장 고릅니다 · 쌓아서 최대 10장 · 640px JPEG로 줄여 저장</small></p>
       <div class="photoRow">
         <label class="photoPick" for="ordPhotoCam" id="ordPhotoPick">
           <input id="ordPhotoCam" type="file" accept="image/*" capture="environment" aria-label="사진 찍기">
@@ -2368,9 +2495,9 @@ function viewSangdam() {
           <span class="pp-t">사진 찍기</span>
         </label>
         <label class="photoPick" for="ordPhoto">
-          <input id="ordPhoto" type="file" accept="image/*" aria-label="갤러리에서 고르기">
+          <input id="ordPhoto" type="file" accept="image/*" multiple aria-label="갤러리에서 고르기">
           <span class="pp-ico" aria-hidden="true">🖼️</span>
-          <span class="pp-t">갤러리에서 고르기</span>
+          <span class="pp-t">갤러리에서 고르기(여러 장)</span>
         </label>
       </div>
       <div id="ordPhotoPrev" class="ordprev"></div>
@@ -3122,6 +3249,7 @@ function ordEditFormHTML(o) {
     efInput('선금', 'deposit', toNum(o.deposit) || '', { type: 'number', mode: 'numeric', min: 0, step: 1, ph: '0' }) +
     efSelect('결제방법', 'pay', ORD_PAYS, ordPayLabel(o)) +
     efSelect('상태', 'status', ORD_STATUS, o.status || '접수') +
+    editPhotoFieldHTML('ord') +
     efBtns('ord', o.id));
 }
 function ordEditSave(f) {
@@ -3141,6 +3269,8 @@ function ordEditSave(f) {
   o.deposit = toNum(v('deposit'));
   o.pay = ORD_PAYS.indexOf(v('pay')) >= 0 ? v('pay') : (o.pay || '카드');
   o.status = ORD_STATUS.indexOf(v('status')) >= 0 ? v('status') : (o.status || '접수');
+  if (EDITP.kind === 'ord' && EDITP.id === o.id) setPhotos(o, EDITP.photos);
+  EDITP.kind = ''; EDITP.id = ''; EDITP.photos = [];
   saveOrders();
   editClose();
   renderOrders();
@@ -3156,7 +3286,7 @@ function saleEditFormHTML(r) {
     efInput('마진(원)', 'margin', toNum(r.margin) || '', { type: 'number', mode: 'numeric', min: 0, step: 1, ph: '선택' }) +
     efSelect('결제', 'pay', PAYS, r.pay || '카드') +
     efInput('메모', 'memo', r.memo, { max: 60, ph: '메모 (선택)' }) +
-    saleEditPhotoField(r) +
+    editPhotoFieldHTML('sale') +
     efBtns('sale', r.id));
 }
 function saleEditSave(f) {
@@ -3175,9 +3305,9 @@ function saleEditSave(f) {
   r.margin = toNum(v('margin'));
   r.pay = PAYS.indexOf(v('pay')) >= 0 ? v('pay') : (r.pay || '카드');
   r.memo = v('memo');
-  // 수정 폼에서 바꿔 둔 사진을 이 기록에 반영 (빼면 사진 없는 기록이 된다)
-  if (SALEE.id === r.id) r.photo = SALEE.photo || '';
-  SALEE.id = ''; SALEE.photo = '';
+  // 수정 폼에서 바꿔 둔 사진을 이 기록에 반영 (한 장씩 빼거나 더한 결과 그대로)
+  if (EDITP.kind === 'sale' && EDITP.id === r.id) setPhotos(r, EDITP.photos);
+  EDITP.kind = ''; EDITP.id = ''; EDITP.photos = [];
   saveSales();
   editClose();
   renderSales();
@@ -3212,6 +3342,7 @@ function buyEditFormHTML(r) {
     efInput('앱 최종(수수료후)', 'fin', toNum(r.fin) || '', { type: 'number', mode: 'numeric', min: 0, step: 1, ph: '수수료 차감 후' }) +
     efInput('앱 차감전', 'list', toNum(r.list) || '', { type: 'number', mode: 'numeric', min: 0, step: 1, ph: '차감 전 판매금액' }) +
     `<p class="ef-sum" data-efsum>${buySumText({ w: r.w, pay: r.pay, fin: r.fin, list: r.list })}</p>` +
+    editPhotoFieldHTML('buy') +
     efBtns('buy', r.id));
 }
 function buyEditSave(f) {
@@ -3240,6 +3371,8 @@ function buyEditSave(f) {
   const pg = toNum(v('priceG'));
   r.priceG = pg > 0 ? pg : null;
   r.payMethod = ['이체', '현금'].indexOf(v('payMethod')) >= 0 ? v('payMethod') : (r.payMethod || '이체');
+  if (EDITP.kind === 'buy' && EDITP.id === r.id) setPhotos(r, EDITP.photos);
+  EDITP.kind = ''; EDITP.id = ''; EDITP.photos = [];
   saveBuys();
   editClose();
   renderBuyViews();
@@ -3494,8 +3627,8 @@ function openRoom(id, opts) {
   const room = roomById(id);
   if (!room) return;
   if (id === 'gamjeong') { GJ.mode = 'guide'; GJ.unlocked = false; }
-  if (id === 'sangdam') { ORD.del = null; ORD.photo = ''; }
-  if (id === 'hoegye') { BUYF.photo = ''; }
+  if (id === 'sangdam') { ORD.del = null; ORD.photos = []; }
+  if (id === 'hoegye') { BUYF.photos = []; SALEF.photos = []; }
   EDIT.k = '';
   currentRoom = id;
 
@@ -3944,7 +4077,7 @@ function hoegyeSalesHTML() {
         ${PAYS.map(p => `<button class="paybtn" type="button" data-sale-pay="${esc(p)}" aria-pressed="${HG.pay === p ? 'true' : 'false'}">${esc(p)}</button>`).join('')}
       </div>
       <input id="saleMemo" type="text" maxlength="60" placeholder="메모 (선택)" autocomplete="off" enterkeyhint="done" aria-label="판매 메모">
-      <p class="hgf-lbl">판매 사진 <small>카메라로 찍거나 갤러리에서 고릅니다 · 640px JPEG로 줄여 저장</small></p>
+      <p class="hgf-lbl">판매 사진 <small>찍거나 갤러리에서 여러 장 고릅니다 · 최대 10장 · 640px JPEG로 줄여 저장</small></p>
       <div class="photoRow">
         <label class="photoPick" for="salePhotoCam">
           <input id="salePhotoCam" type="file" accept="image/*" capture="environment" aria-label="판매 사진 찍기">
@@ -3952,9 +4085,9 @@ function hoegyeSalesHTML() {
           <span class="pp-t">사진 찍기</span>
         </label>
         <label class="photoPick" for="salePhoto">
-          <input id="salePhoto" type="file" accept="image/*" aria-label="판매 사진 갤러리에서 고르기">
+          <input id="salePhoto" type="file" accept="image/*" multiple aria-label="판매 사진 갤러리에서 고르기">
           <span class="pp-ico" aria-hidden="true">🖼️</span>
-          <span class="pp-t">갤러리에서 고르기</span>
+          <span class="pp-t">갤러리에서 고르기(여러 장)</span>
         </label>
       </div>
       <div id="salePhotoPrev" class="ordprev"></div>
@@ -3995,7 +4128,7 @@ function hoegyeBuyHTML() {
       <div class="paysel paysel-2" role="group" aria-label="지급 방법">
         ${['이체', '현금'].map(p => `<button class="paybtn" type="button" data-buy-pay="${esc(p)}" aria-pressed="${HG.buyPay === p ? 'true' : 'false'}">${esc(p)}</button>`).join('')}
       </div>
-      <p class="hgf-lbl">매입 사진 <small>카메라로 찍거나 갤러리에서 고릅니다 · 640px JPEG로 줄여 저장</small></p>
+      <p class="hgf-lbl">매입 사진 <small>찍거나 갤러리에서 여러 장 고릅니다 · 최대 10장 · 640px JPEG로 줄여 저장</small></p>
       <div class="photoRow">
         <label class="photoPick" for="buyPhotoCam">
           <input id="buyPhotoCam" type="file" accept="image/*" capture="environment" aria-label="매입 사진 찍기">
@@ -4003,9 +4136,9 @@ function hoegyeBuyHTML() {
           <span class="pp-t">사진 찍기</span>
         </label>
         <label class="photoPick" for="buyPhoto">
-          <input id="buyPhoto" type="file" accept="image/*" aria-label="매입 사진 갤러리에서 고르기">
+          <input id="buyPhoto" type="file" accept="image/*" multiple aria-label="매입 사진 갤러리에서 고르기">
           <span class="pp-ico" aria-hidden="true">🖼️</span>
-          <span class="pp-t">갤러리에서 고르기</span>
+          <span class="pp-t">갤러리에서 고르기(여러 장)</span>
         </label>
       </div>
       <div id="buyPhotoPrev" class="ordprev"></div>
@@ -4127,7 +4260,7 @@ function saleCard(r) {
     </div>
     ${margin > 0 ? `<p class="sc-margin">마진 <b>${KRW(margin)}원</b></p>` : ''}
     ${r.memo ? `<p class="hg-memo">${esc(r.memo)}</p>` : ''}
-    ${r.photo ? `<button class="ord-thumb" type="button" data-act="sale-photo" data-id="${esc(r.id)}" aria-label="판매 사진 크게 보기"><img src="${esc(r.photo)}" alt="판매 사진"></button>` : ''}
+    ${photoStripHTML(getPhotos(r), 'sale', r.id)}
     <div class="gh-btns">
       <button class="btn" type="button" data-act="sale-copy" data-id="${esc(r.id)}">복사</button>
       ${editBtn('sale', r.id)}
@@ -4216,7 +4349,7 @@ function buyCard(r) {
     </div>
     ${(r.name || r.phone || r.acct) ? `<p class="hg-cust">${esc(r.name || '(고객명 없음)')}${r.phone ? ' · ' + esc(r.phone) : ''}${r.acct ? ' · ' + esc(r.acct) : ''}</p>` : ''}
     ${r.memo ? `<p class="hg-memo">${esc(r.memo)}</p>` : ''}
-    ${r.photo ? `<button class="ord-thumb" type="button" data-act="buy-photo" data-id="${esc(r.id)}" aria-label="매입 사진 크게 보기"><img src="${esc(r.photo)}" alt="매입 사진"></button>` : ''}
+    ${photoStripHTML(getPhotos(r), 'buy', r.id)}
     <div class="gh-cells">
       <div class="gh-cell"><b>${KRW(c.pay)}</b><small>매입금액</small></div>
       <div class="gh-cell"><b>${KRW(c.profit)}</b><small>매매차익</small></div>
@@ -4573,7 +4706,9 @@ function saleSave() {
   if (!(amount > 0)) { toast('판매금액을 넣어 주세요.'); amtEl.focus(); return; }
   let date = String(dateEl && dateEl.value || '');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) date = todayKey();
-  SALES.unshift({ id: uid(), date: date, at: Date.now(), name: name, amount: amount, margin: toNum(mgnEl && mgnEl.value), pay: HG.pay, memo: String(memoEl && memoEl.value || '').trim(), photo: SALEF.photo || '' });
+  const rec = { id: uid(), date: date, at: Date.now(), name: name, amount: amount, margin: toNum(mgnEl && mgnEl.value), pay: HG.pay, memo: String(memoEl && memoEl.value || '').trim() };
+  setPhotos(rec, SALEF.photos);
+  SALES.unshift(rec);
   if (SALES.length > 2000) SALES.length = 2000;
   saveSales();
   HG.saleFilter = date;
@@ -4582,7 +4717,7 @@ function saleSave() {
   amtEl.value = '';
   if (mgnEl) mgnEl.value = '';
   if (memoEl) memoEl.value = '';
-  SALEF.photo = '';
+  SALEF.photos = [];
   ['#salePhoto', '#salePhotoCam'].forEach(s => { const el = $(s); if (el) el.value = ''; });
   renderSalePhotoPrev();
   renderSales();
@@ -4605,21 +4740,22 @@ function buySave(opts) {
   if (!(list > 0)) { toast('앱 판매금액(차감 전)을 넣어 주세요.'); listEl.focus(); return false; }
   let date = String(dateEl && dateEl.value || '');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) date = todayKey();
-  BUYS.unshift({
+  const rec = {
     id: uid(), date: date, at: Date.now(),
     memo: String(memoEl && memoEl.value || '').trim(),
     name: custName,
     phone: String(phoneEl && phoneEl.value || '').trim(),
     acct: String(acctEl && acctEl.value || '').trim(),
     payMethod: HG.buyPay === '현금' ? '현금' : '이체',
-    photo: BUYF.photo || '',
     w: w, pay: pay, fin: fin, list: list
-  });
+  };
+  setPhotos(rec, BUYF.photos);
+  BUYS.unshift(rec);
   if (BUYS.length > 2000) BUYS.length = 2000;
   saveBuys();
   HG.buyFilter = date;
   HG.buyDel = null;
-  BUYF.photo = '';
+  BUYF.photos = [];
   if (wEl) wEl.value = '';
   payEl.value = '';
   finEl.value = '';
@@ -4864,52 +5000,8 @@ panelBody.addEventListener('change', e => {
     renderGamjeongHistory();
     return;
   }
-  if (t.id === 'salePhoto' || t.id === 'salePhotoCam') {
-    const f = t.files && t.files[0];
-    if (!f) return;
-    toast('사진을 줄이는 중…');
-    compressImage(f, uri => {
-      if (!uri) { toast('사진을 읽지 못했어요.'); return; }
-      SALEF.photo = uri;
-      renderSalePhotoPrev();
-      toast('판매 사진을 첨부했어요.');
-    });
-    return;
-  }
-  if (t.id === 'saleEditPhoto' || t.id === 'saleEditPhotoCam') {
-    const f = t.files && t.files[0];
-    if (!f) return;
-    toast('사진을 줄이는 중…');
-    compressImage(f, uri => {
-      if (!uri) { toast('사진을 읽지 못했어요.'); return; }
-      SALEE.photo = uri;
-      renderSaleEditPhotoPrev();
-      toast('사진을 넣었어요. 수정 저장을 눌러 반영합니다.');
-    });
-    return;
-  }
-  if (t.id === 'buyPhoto' || t.id === 'buyPhotoCam') {
-    const f = t.files && t.files[0];
-    if (!f) return;
-    toast('사진을 줄이는 중…');
-    compressImage(f, uri => {
-      if (!uri) { toast('사진을 읽지 못했어요.'); return; }
-      BUYF.photo = uri;
-      renderBuyPhotoPrev();
-      toast('매입 사진을 첨부했어요.');
-    });
-    return;
-  }
-  if (t.id === 'ordPhoto' || t.id === 'ordPhotoCam') {
-    const f = t.files && t.files[0];
-    if (!f) return;
-    toast('사진을 줄이는 중…');
-    compressImage(f, uri => {
-      if (!uri) { toast('사진을 읽지 못했어요.'); return; }
-      ORD.photo = uri;
-      renderOrdPhotoPrev();
-      toast('사진을 첨부했어요.');
-    });
+  if (t.type === 'file' && t.id && PHOTO_INPUTS[t.id]) {
+    handlePhotoInput(t);
     return;
   }
   if (t.id === 'saleDateFilter') {
@@ -5047,10 +5139,14 @@ panelBody.addEventListener('click', e => {
       const kind = act.dataset.kind || '';
       const id = act.dataset.id || '';
       EDIT.k = EDIT.k === editKey(kind, id) ? '' : editKey(kind, id);
-      if (EDIT.k && kind === 'sale') {
-        const rec = SALES.filter(x => x.id === id)[0];
-        SALEE.id = rec ? rec.id : '';
-        SALEE.photo = rec ? String(rec.photo || '') : '';
+      if (EDIT.k && (kind === 'sale' || kind === 'ord' || kind === 'buy')) {
+        const arr = kind === 'sale' ? SALES : (kind === 'buy' ? BUYS : ORDERS);
+        const rec = arr.filter(x => x.id === id)[0];
+        EDITP.kind = kind;
+        EDITP.id = rec ? rec.id : id;
+        EDITP.photos = getPhotos(rec);
+      } else {
+        EDITP.kind = ''; EDITP.id = ''; EDITP.photos = [];
       }
       editRefresh(kind);
       if (EDIT.k) {
@@ -5062,7 +5158,7 @@ panelBody.addEventListener('click', e => {
     if (a === 'edit-cancel') {
       const kind = act.dataset.kind || '';
       EDIT.k = '';
-      if (kind === 'sale') { SALEE.id = ''; SALEE.photo = ''; }
+      EDITP.kind = ''; EDITP.id = ''; EDITP.photos = [];
       editRefresh(kind);
       return;
     }
@@ -5184,13 +5280,28 @@ panelBody.addEventListener('click', e => {
       if (o) copyText(ordCopyText(o));
       return;
     }
-    if (a === 'ord-photo') { ordPhotoView(act.dataset.id); return; }
-    if (a === 'buy-photo') { buyPhotoView(act.dataset.id); return; }
-    if (a === 'buy-photo-clear') { BUYF.photo = ''; renderBuyPhotoPrev(); ['#buyPhoto','#buyPhotoCam'].forEach(s => { const el = $(s); if (el) el.value = ''; }); return; }
-    if (a === 'sale-photo') { salePhotoView(act.dataset.id); return; }
-    if (a === 'sale-photo-clear') { SALEF.photo = ''; renderSalePhotoPrev(); ['#salePhoto','#salePhotoCam'].forEach(s => { const el = $(s); if (el) el.value = ''; }); return; }
-    if (a === 'sale-edit-photo-clear') { SALEE.photo = ''; renderSaleEditPhotoPrev(); ['#saleEditPhoto','#saleEditPhotoCam'].forEach(s => { const el = $(s); if (el) el.value = ''; }); return; }
-    if (a === 'ord-photo-clear') { ORD.photo = ''; renderOrdPhotoPrev(); ['#ordPhoto','#ordPhotoCam'].forEach(s => { const el = $(s); if (el) el.value = ''; }); return; }
+    if (a === 'ord-photo' || a === 'sale-photo' || a === 'buy-photo') {
+      const idx = Number(act.dataset.i) || 0;
+      if (a === 'ord-photo') ordPhotoView(act.dataset.id, idx);
+      else if (a === 'sale-photo') salePhotoView(act.dataset.id, idx);
+      else buyPhotoView(act.dataset.id, idx);
+      return;
+    }
+    const photoAct = /^(ord-edit|sale-edit|buy-edit|ord|sale|buy)-photo-(open|del|clear)$/.exec(a);
+    if (photoAct) {
+      const pkind = photoAct[1], how = photoAct[2];
+      const draft = photoDraft(pkind);
+      if (!draft) return;
+      const list = getPhotos(draft);
+      if (how === 'clear') setPhotos(draft, []);
+      else if (how === 'open') { photoViewOpen(list, Number(act.dataset.i) || 0); return; }
+      else {
+        const idx = Number(act.dataset.i);
+        if (isFinite(idx) && idx >= 0 && idx < list.length) { list.splice(idx, 1); setPhotos(draft, list); }
+      }
+      renderPhotoPrev(pkind);
+      return;
+    }
     if (a === 'ord-del') {
       const id = act.dataset.id;
       if (ORD.del !== id) {
@@ -5595,7 +5706,7 @@ function refreshAllState() {
   ORDERS = store.get(ORD_KEY, []);
   if (!Array.isArray(ORDERS)) ORDERS = [];
   ORDERS = ORDERS.filter(r => r && typeof r === 'object' && r.id);
-  ORD.filter = 'all'; ORD.del = null; ORD.photo = ''; ORD.kind = '주문';
+  ORD.filter = 'all'; ORD.del = null; ORD.photos = []; ORD.kind = '주문';
   reloadIns();
   HG.tab = 'sales'; HG.pay = '카드';
   HG.saleFilter = 'all'; HG.buyFilter = 'all'; HG.saleDel = null; HG.buyDel = null;
@@ -5618,7 +5729,7 @@ function csvSalePack() {
   const rows = [['날짜', '시각', '제품명', '판매금액(원)', '마진(원)', '결제방법', '메모', '판매사진']];
   const list = SALES.slice().sort(hgSortRecs);
   list.forEach(r => {
-    rows.push([r.date, hhmm(r.at), r.name || '', toNum(r.amount), toNum(r.margin), r.pay || '', r.memo || '', r.photo ? '있음' : '']);
+    rows.push([r.date, hhmm(r.at), r.name || '', toNum(r.amount), toNum(r.margin), r.pay || '', r.memo || '', photoCount(r) ? '있음 (' + photoCount(r) + '장)' : '']);
   });
   const t = saleTotals(list);
   rows.push([]);
@@ -5635,7 +5746,7 @@ function csvBuyPack() {
     const c = buyCalc(r);
     pay += c.pay; profit += c.profit; fee += c.fee; total += c.total;
     rows.push([r.date, hhmm(r.at), r.memo || '', r.name || '', r.phone || '', r.acct || '', buyPayLabel(r),
-               r.photo ? '있음' : '',
+               photoCount(r) ? '있음 (' + photoCount(r) + '장)' : '',
                c.w ? c.w : '', c.w ? trimNum(c.don, 3) : '', c.pay, c.finalPay, c.listPay, c.profit, c.fee, c.total, c.rate.toFixed(2)]);
   });
   const rate = pay > 0 ? (total / pay * 100) : 0;
@@ -5660,7 +5771,7 @@ function csvOrderPack() {
   const list = ORDERS.slice().sort((a, b) => (Number(b.at) || 0) - (Number(a.at) || 0));
   list.forEach(o => {
     rows.push([o.kind || '주문', o.inDate || '', o.dueDate || '', o.name || '', o.phone || '', o.item || '',
-               toNum(o.amount), toNum(o.deposit), ordPayLabel(o), o.status || '접수', o.photo ? '있음' : '']);
+               toNum(o.amount), toNum(o.deposit), ordPayLabel(o), o.status || '접수', photoCount(o) ? '있음 (' + photoCount(o) + '장)' : '']);
   });
   return { rows: rows, count: list.length, label: '주문·수리', name: '한국금거래소제천점_주문수리_' + todayKey() + '.csv' };
 }
@@ -5736,7 +5847,29 @@ if ($('#bkModal')) $('#bkModal').addEventListener('click', e => {
   const b = e.target.closest('[data-csv]');
   if (b) { csvExport(b.dataset.csv); return; }
 });
-if ($('#photoView')) $('#photoView').addEventListener('click', ordPhotoClose);
+if ($('#photoView')) $('#photoView').addEventListener('click', e => {
+  const t = e.target;
+  if (t && t.id === 'photoViewPrev') { photoViewStep(-1); return; }
+  if (t && t.id === 'photoViewNext') { photoViewStep(1); return; }
+  if (t && t.closest && t.closest('.pv-slot')) return;
+  if (t && t.classList && t.classList.contains('pv-idx')) return;
+  ordPhotoClose();
+});
+if ($('#photoView')) {
+  let pvx = 0, pvy = 0;
+  const box = $('#photoView');
+  box.addEventListener('touchstart', e => {
+    const t = e.touches && e.touches[0];
+    if (!t) return;
+    pvx = t.clientX; pvy = t.clientY;
+  }, { passive: true });
+  box.addEventListener('touchend', e => {
+    const t = e.changedTouches && e.changedTouches[0];
+    if (!t) return;
+    const dx = t.clientX - pvx, dy = t.clientY - pvy;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) photoViewStep(dx < 0 ? 1 : -1);
+  }, { passive: true });
+}
 if ($('#bkFile')) $('#bkFile').addEventListener('change', e => {
   const f = e.target.files && e.target.files[0];
   backupImportFile(f);
@@ -5750,7 +5883,11 @@ mapEl.addEventListener('click', e => {
 });
 
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && $('#photoView') && $('#photoView').classList.contains('show')) { ordPhotoClose(); return; }
+  if ($('#photoView') && $('#photoView').classList.contains('show')) {
+    if (e.key === 'Escape') { ordPhotoClose(); return; }
+    if (e.key === 'ArrowRight') { photoViewStep(1); return; }
+    if (e.key === 'ArrowLeft') { photoViewStep(-1); return; }
+  }
   if (e.key === 'Escape' && bkIsOpen()) { bkClose(); return; }
   if (e.key === 'Escape' && currentRoom) { closeRoom(); return; }
   if (!currentRoom) return;
