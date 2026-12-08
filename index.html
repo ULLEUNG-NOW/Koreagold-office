@@ -2378,6 +2378,12 @@ function ordPhotoClose() {
   if (!box) return;
   box.classList.remove('show');
   box.setAttribute('aria-hidden', 'true');
+  PV.list = []; PV.i = 0;
+  const img = $('#photoViewImg'), idx = $('#photoViewIdx'), prev = $('#photoViewPrev'), next = $('#photoViewNext');
+  if (img) img.removeAttribute('src');
+  if (idx) { idx.textContent = ''; idx.hidden = true; }
+  if (prev) prev.hidden = true;
+  if (next) next.hidden = true;
 }
 
 function viewHongbo() {
