@@ -1372,6 +1372,8 @@ const HG = {
   buyView: 'date', custOpen: '', custQ: '', mthSel: '', mthOpen: ''
 };
 const BUYF = { photo: '' };
+const SALEF = { photo: '' };          // 판매실 신규 입력에 붙인 사진 (저장 전)
+const SALEE = { id: '', photo: '' };  // 판매실 수정 폼에서 바꾸는 사진 (저장 전)
 
 /* ---------------- 상담실 주문·수리 (localStorage kgj.sangdam.orders) ---------------- */
 const ORD_KEY = 'sangdam.orders';
@@ -2197,12 +2199,51 @@ function buyPhotoView(id) {
   if (r && r.photo) photoViewOpen(r.photo);
 }
 
+function salePhotoView(id) {
+  const r = SALES.filter(x => x.id === id)[0];
+  if (r && r.photo) photoViewOpen(r.photo);
+}
+
 function renderBuyPhotoPrev() {
   const box = $('#buyPhotoPrev');
   if (!box) return;
   box.innerHTML = BUYF.photo
     ? `<div class="ordprev-in"><img src="${esc(BUYF.photo)}" alt="매입 사진 미리보기"><button class="iconbtn" type="button" data-act="buy-photo-clear">사진 빼기</button></div>`
     : '';
+}
+
+function renderSalePhotoPrev() {
+  const box = $('#salePhotoPrev');
+  if (!box) return;
+  box.innerHTML = SALEF.photo
+    ? `<div class="ordprev-in"><img src="${esc(SALEF.photo)}" alt="판매 사진 미리보기"><button class="iconbtn" type="button" data-act="sale-photo-clear">사진 빼기</button></div>`
+    : '';
+}
+
+function renderSaleEditPhotoPrev() {
+  const box = $('#saleEditPhotoPrev');
+  if (!box) return;
+  box.innerHTML = SALEE.photo
+    ? `<div class="ordprev-in"><img src="${esc(SALEE.photo)}" alt="판매 사진 미리보기"><button class="iconbtn" type="button" data-act="sale-edit-photo-clear">사진 빼기</button></div>`
+    : '';
+}
+
+function saleEditPhotoField(r) {
+  const src = SALEE.id === r.id ? SALEE.photo : String(r.photo || '');
+  return `<p class="ef-lbl">판매 사진 <small>찍거나 골라 새로 넣기 · 빼기</small></p>
+    <div class="photoRow">
+      <label class="photoPick" for="saleEditPhotoCam">
+        <input id="saleEditPhotoCam" type="file" accept="image/*" capture="environment" aria-label="판매 사진 찍기">
+        <span class="pp-ico" aria-hidden="true">📷</span>
+        <span class="pp-t">사진 찍기</span>
+      </label>
+      <label class="photoPick" for="saleEditPhoto">
+        <input id="saleEditPhoto" type="file" accept="image/*" aria-label="판매 사진 갤러리에서 고르기">
+        <span class="pp-ico" aria-hidden="true">🖼️</span>
+        <span class="pp-t">갤러리에서 고르기</span>
+      </label>
+    </div>
+    <div id="saleEditPhotoPrev" class="ordprev">${src ? `<div class="ordprev-in"><img src="${esc(src)}" alt="판매 사진 미리보기"><button class="iconbtn" type="button" data-act="sale-edit-photo-clear">사진 빼기</button></div>` : ''}</div>`;
 }
 
 function ordPhotoClose() {
@@ -3115,6 +3156,7 @@ function saleEditFormHTML(r) {
     efInput('마진(원)', 'margin', toNum(r.margin) || '', { type: 'number', mode: 'numeric', min: 0, step: 1, ph: '선택' }) +
     efSelect('결제', 'pay', PAYS, r.pay || '카드') +
     efInput('메모', 'memo', r.memo, { max: 60, ph: '메모 (선택)' }) +
+    saleEditPhotoField(r) +
     efBtns('sale', r.id));
 }
 function saleEditSave(f) {
@@ -3133,6 +3175,9 @@ function saleEditSave(f) {
   r.margin = toNum(v('margin'));
   r.pay = PAYS.indexOf(v('pay')) >= 0 ? v('pay') : (r.pay || '카드');
   r.memo = v('memo');
+  // 수정 폼에서 바꿔 둔 사진을 이 기록에 반영 (빼면 사진 없는 기록이 된다)
+  if (SALEE.id === r.id) r.photo = SALEE.photo || '';
+  SALEE.id = ''; SALEE.photo = '';
   saveSales();
   editClose();
   renderSales();
@@ -3899,6 +3944,20 @@ function hoegyeSalesHTML() {
         ${PAYS.map(p => `<button class="paybtn" type="button" data-sale-pay="${esc(p)}" aria-pressed="${HG.pay === p ? 'true' : 'false'}">${esc(p)}</button>`).join('')}
       </div>
       <input id="saleMemo" type="text" maxlength="60" placeholder="메모 (선택)" autocomplete="off" enterkeyhint="done" aria-label="판매 메모">
+      <p class="hgf-lbl">판매 사진 <small>카메라로 찍거나 갤러리에서 고릅니다 · 640px JPEG로 줄여 저장</small></p>
+      <div class="photoRow">
+        <label class="photoPick" for="salePhotoCam">
+          <input id="salePhotoCam" type="file" accept="image/*" capture="environment" aria-label="판매 사진 찍기">
+          <span class="pp-ico" aria-hidden="true">📷</span>
+          <span class="pp-t">사진 찍기</span>
+        </label>
+        <label class="photoPick" for="salePhoto">
+          <input id="salePhoto" type="file" accept="image/*" aria-label="판매 사진 갤러리에서 고르기">
+          <span class="pp-ico" aria-hidden="true">🖼️</span>
+          <span class="pp-t">갤러리에서 고르기</span>
+        </label>
+      </div>
+      <div id="salePhotoPrev" class="ordprev"></div>
       <button class="btn primary" type="submit">판매 기록 저장</button>
     </form>
     <p class="note">결제방법을 고르고 저장하면 날짜별·결제수단별 합계가 아래에 쌓입니다.</p>
@@ -4068,6 +4127,7 @@ function saleCard(r) {
     </div>
     ${margin > 0 ? `<p class="sc-margin">마진 <b>${KRW(margin)}원</b></p>` : ''}
     ${r.memo ? `<p class="hg-memo">${esc(r.memo)}</p>` : ''}
+    ${r.photo ? `<button class="ord-thumb" type="button" data-act="sale-photo" data-id="${esc(r.id)}" aria-label="판매 사진 크게 보기"><img src="${esc(r.photo)}" alt="판매 사진"></button>` : ''}
     <div class="gh-btns">
       <button class="btn" type="button" data-act="sale-copy" data-id="${esc(r.id)}">복사</button>
       ${editBtn('sale', r.id)}
@@ -4499,6 +4559,7 @@ function renderHoegye() {
   renderBuyViews();
   renderBuyPreview();
   renderBuyPhotoPrev();
+  renderSalePhotoPrev();
   renderMonths();
   if ($('#settleList')) renderSettle();
 }
@@ -4512,7 +4573,7 @@ function saleSave() {
   if (!(amount > 0)) { toast('판매금액을 넣어 주세요.'); amtEl.focus(); return; }
   let date = String(dateEl && dateEl.value || '');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) date = todayKey();
-  SALES.unshift({ id: uid(), date: date, at: Date.now(), name: name, amount: amount, margin: toNum(mgnEl && mgnEl.value), pay: HG.pay, memo: String(memoEl && memoEl.value || '').trim() });
+  SALES.unshift({ id: uid(), date: date, at: Date.now(), name: name, amount: amount, margin: toNum(mgnEl && mgnEl.value), pay: HG.pay, memo: String(memoEl && memoEl.value || '').trim(), photo: SALEF.photo || '' });
   if (SALES.length > 2000) SALES.length = 2000;
   saveSales();
   HG.saleFilter = date;
@@ -4521,6 +4582,9 @@ function saleSave() {
   amtEl.value = '';
   if (mgnEl) mgnEl.value = '';
   if (memoEl) memoEl.value = '';
+  SALEF.photo = '';
+  ['#salePhoto', '#salePhotoCam'].forEach(s => { const el = $(s); if (el) el.value = ''; });
+  renderSalePhotoPrev();
   renderSales();
   renderMonths();
   toast(ghDateLabel(date) + ' 판매 기록으로 저장했어요.');
@@ -4800,6 +4864,30 @@ panelBody.addEventListener('change', e => {
     renderGamjeongHistory();
     return;
   }
+  if (t.id === 'salePhoto' || t.id === 'salePhotoCam') {
+    const f = t.files && t.files[0];
+    if (!f) return;
+    toast('사진을 줄이는 중…');
+    compressImage(f, uri => {
+      if (!uri) { toast('사진을 읽지 못했어요.'); return; }
+      SALEF.photo = uri;
+      renderSalePhotoPrev();
+      toast('판매 사진을 첨부했어요.');
+    });
+    return;
+  }
+  if (t.id === 'saleEditPhoto' || t.id === 'saleEditPhotoCam') {
+    const f = t.files && t.files[0];
+    if (!f) return;
+    toast('사진을 줄이는 중…');
+    compressImage(f, uri => {
+      if (!uri) { toast('사진을 읽지 못했어요.'); return; }
+      SALEE.photo = uri;
+      renderSaleEditPhotoPrev();
+      toast('사진을 넣었어요. 수정 저장을 눌러 반영합니다.');
+    });
+    return;
+  }
   if (t.id === 'buyPhoto' || t.id === 'buyPhotoCam') {
     const f = t.files && t.files[0];
     if (!f) return;
@@ -4959,6 +5047,11 @@ panelBody.addEventListener('click', e => {
       const kind = act.dataset.kind || '';
       const id = act.dataset.id || '';
       EDIT.k = EDIT.k === editKey(kind, id) ? '' : editKey(kind, id);
+      if (EDIT.k && kind === 'sale') {
+        const rec = SALES.filter(x => x.id === id)[0];
+        SALEE.id = rec ? rec.id : '';
+        SALEE.photo = rec ? String(rec.photo || '') : '';
+      }
       editRefresh(kind);
       if (EDIT.k) {
         const f = $('form[data-form="edit"][data-kind="' + kind + '"][data-id="' + id + '"]');
@@ -4969,6 +5062,7 @@ panelBody.addEventListener('click', e => {
     if (a === 'edit-cancel') {
       const kind = act.dataset.kind || '';
       EDIT.k = '';
+      if (kind === 'sale') { SALEE.id = ''; SALEE.photo = ''; }
       editRefresh(kind);
       return;
     }
@@ -5093,6 +5187,9 @@ panelBody.addEventListener('click', e => {
     if (a === 'ord-photo') { ordPhotoView(act.dataset.id); return; }
     if (a === 'buy-photo') { buyPhotoView(act.dataset.id); return; }
     if (a === 'buy-photo-clear') { BUYF.photo = ''; renderBuyPhotoPrev(); ['#buyPhoto','#buyPhotoCam'].forEach(s => { const el = $(s); if (el) el.value = ''; }); return; }
+    if (a === 'sale-photo') { salePhotoView(act.dataset.id); return; }
+    if (a === 'sale-photo-clear') { SALEF.photo = ''; renderSalePhotoPrev(); ['#salePhoto','#salePhotoCam'].forEach(s => { const el = $(s); if (el) el.value = ''; }); return; }
+    if (a === 'sale-edit-photo-clear') { SALEE.photo = ''; renderSaleEditPhotoPrev(); ['#saleEditPhoto','#saleEditPhotoCam'].forEach(s => { const el = $(s); if (el) el.value = ''; }); return; }
     if (a === 'ord-photo-clear') { ORD.photo = ''; renderOrdPhotoPrev(); ['#ordPhoto','#ordPhotoCam'].forEach(s => { const el = $(s); if (el) el.value = ''; }); return; }
     if (a === 'ord-del') {
       const id = act.dataset.id;
@@ -5518,15 +5615,15 @@ function csvText(rows) {
 }
 
 function csvSalePack() {
-  const rows = [['날짜', '시각', '제품명', '판매금액(원)', '마진(원)', '결제방법', '메모']];
+  const rows = [['날짜', '시각', '제품명', '판매금액(원)', '마진(원)', '결제방법', '메모', '판매사진']];
   const list = SALES.slice().sort(hgSortRecs);
   list.forEach(r => {
-    rows.push([r.date, hhmm(r.at), r.name || '', toNum(r.amount), toNum(r.margin), r.pay || '', r.memo || '']);
+    rows.push([r.date, hhmm(r.at), r.name || '', toNum(r.amount), toNum(r.margin), r.pay || '', r.memo || '', r.photo ? '있음' : '']);
   });
   const t = saleTotals(list);
   rows.push([]);
-  rows.push(['합계', list.length + '건', '', t.all, t.margin, '', '']);
-  PAYS.forEach(p => rows.push(['  ' + p, '', '', t.by[p], '', '', '']));
+  rows.push(['합계', list.length + '건', '', t.all, t.margin, '', '', '']);
+  PAYS.forEach(p => rows.push(['  ' + p, '', '', t.by[p], '', '', '', '']));
   return { rows: rows, count: list.length, label: '판매 기록', name: '한국금거래소제천점_판매기록_' + todayKey() + '.csv' };
 }
 
