@@ -941,6 +941,58 @@ body.bkopen{overflow:hidden}
 .ord-st:hover{box-shadow:0 0 0 3px rgba(196,151,74,.12)}
 .ord-item{margin:6px 0 0;font-size:13px;line-height:1.5;color:#3f3524;word-break:break-word;overflow-wrap:anywhere}
 .ord-meta{margin:4px 0 0;font-size:11.4px;color:#9a8b73;font-variant-numeric:tabular-nums;line-height:1.45}
+.ord.is-done{border-color:#cfe3d3;background:#fbfffc}
+.ord.is-done .ord-cust{color:#41725a}
+.ord-done{
+  margin:5px 0 0;font-size:11.2px;font-weight:800;color:#37704f;
+  font-variant-numeric:tabular-nums;letter-spacing:-.01em;
+}
+.gh-btns.hasdone{flex-wrap:wrap}
+.gh-btns .btn.doneok{
+  flex:1 1 100%;padding:9px 10px;font-weight:800;
+  background:linear-gradient(160deg,#f2fbf4,#dff1e5);border-color:#b7d9c1;color:#2b6544;
+}
+.gh-btns .btn.doneok:hover{background:linear-gradient(160deg,#eaf8ee,#cfe9d8);border-color:#9ecdad}
+.gh-btns .btn.undone{
+  flex:1 1 100%;padding:8px 10px;font-weight:700;
+  background:#fbf7ee;border-color:#e5dbc7;color:#7a6849;
+}
+.gh-btns .btn.undone:hover{background:#f7f0e1;border-color:#d9cbb0}
+.donebox{margin-top:12px;border:1px solid #cfe3d3;border-radius:14px;background:#fbfffc;min-width:0}
+.donebox>summary{
+  display:flex;align-items:center;gap:7px;padding:11px 13px;cursor:pointer;
+  list-style:none;font-size:12.6px;font-weight:800;color:#2b6544;letter-spacing:-.01em;
+  -webkit-tap-highlight-color:transparent;
+}
+.donebox>summary::-webkit-details-marker{display:none}
+.donebox>summary::after{content:'\25be';margin-left:auto;font-size:11px;color:#6d9480;transition:transform .18s}
+.donebox[open]>summary::after{transform:rotate(180deg)}
+.donem{
+  font-size:11px;font-weight:800;color:#37704f;background:#e6f4ea;border-radius:999px;
+  padding:1px 8px;font-variant-numeric:tabular-nums;
+}
+.donelist{display:grid;gap:6px;padding:0 11px 11px;min-width:0}
+.donerow{
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:7px 9px;
+  border:1px solid #e3efe7;border-radius:10px;background:#fff;min-width:0;
+}
+.dr-date{flex:0 0 auto;font-size:10.8px;font-weight:800;color:#5d7f6a;font-variant-numeric:tabular-nums}
+.dr-cust{
+  flex:0 1 auto;min-width:0;max-width:46%;font-size:12.2px;font-weight:700;color:#33402f;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.dr-amt{flex:0 0 auto;margin-left:auto;font-size:11.2px;font-weight:700;color:#5a6b52;font-variant-numeric:tabular-nums}
+.dr-item{
+  flex:1 1 120px;min-width:0;font-size:11.4px;color:#8a9a8f;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.dr-undo{
+  flex:0 0 auto;padding:4px 9px;border-radius:8px;border:1px solid #d7e5dc;background:#f6fbf7;
+  font-family:inherit;font-size:11px;font-weight:700;color:#3a6b4f;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;transition:.16s;
+}
+.dr-undo:hover{background:#ecf7f0;border-color:#c3dccd}
+.gh-chip[data-ordf="done"] .chipn{background:#37704f}
 .ord-thumb{
   display:block;margin-top:8px;padding:0;border:1px solid var(--line-2);border-radius:10px;
   overflow:hidden;background:#f7f2e8;cursor:zoom-in;line-height:0;
@@ -2107,23 +2159,94 @@ const ordPayLabel = o => (ORD_PAYS.indexOf(o && o.pay) >= 0 ? o.pay : '카드');
 function ordFiltered() {
   return ORDERS.filter(o => {
     if (ORD.filter === '주문' || ORD.filter === '수리') return o.kind === ORD.filter;
+    if (ORD.filter === 'done') return o.status === '출고완료';
     if (ORD.filter === 'open') return o.status !== '출고완료';
     return true;
   }).sort((a, b) => {
+    if (ORD.filter === 'done') {                 // 완료 리스트: 최근에 완료한 것이 위로
+      const ma = ordDoneMs(a) || (Number(a.at) || 0);
+      const mb = ordDoneMs(b) || (Number(b.at) || 0);
+      if (ma !== mb) return mb - ma;
+    }
     const da = String(a.inDate || ''), db = String(b.inDate || '');
     if (da !== db) return da < db ? 1 : -1;
     return (Number(b.at) || 0) - (Number(a.at) || 0);
   });
 }
 
+/* --- 완료 처리 (출고완료 = 완료 리스트에 저장) --- */
+const ORD_LABEL_DONE = '출고완료';
+
+function ordIsDone(o) { return !!o && o.status === ORD_LABEL_DONE; }
+
+function ordDoneMs(o) {
+  const v = Number(o && o.doneAt);
+  return isFinite(v) && v > 0 ? v : 0;
+}
+
+function ordDoneDay(o) {                        // 완료일 'YYYY-MM-DD'
+  const ms = ordDoneMs(o);
+  if (!ms) return '';
+  const d = new Date(ms), p = n => (n < 10 ? '0' + n : String(n));
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+}
+
+function ordDoneTxt(o) {                        // 완료 시각 '12.9 15:20'
+  const ms = ordDoneMs(o);
+  if (!ms) return '';
+  const d = new Date(ms), p = n => (n < 10 ? '0' + n : String(n));
+  return (d.getMonth() + 1) + '.' + d.getDate() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+
+// 상태를 바꾸면서 완료 시각(doneAt)·되돌릴 상태(preDone)를 함께 기록한다
+function ordApplyStatus(o, st) {
+  if (!o) return;
+  const next = ORD_STATUS.indexOf(st) >= 0 ? st : '접수';
+  if (next === ORD_LABEL_DONE) {
+    if (o.status !== ORD_LABEL_DONE) {
+      o.preDone = ORD_STATUS.indexOf(o.status) >= 0 ? o.status : '접수';
+      o.doneAt = Date.now();
+    } else if (!ordDoneMs(o)) {
+      o.doneAt = Date.now();                 // 옛 기록(완료 시각 없음)도 이때 시각을 남긴다
+    }
+  } else {
+    o.doneAt = 0;
+    o.preDone = '';
+  }
+  o.status = next;
+}
+
+function ordDone(id) {
+  const o = ORDERS.filter(x => x.id === id)[0];
+  if (!o) return;
+  if (ordIsDone(o)) { toast('이미 완료 처리한 접수예요.'); return; }
+  ordApplyStatus(o, ORD_LABEL_DONE);
+  saveOrders();
+  renderOrders();
+  toast('완료 리스트에 저장했어요.');
+}
+
+function ordUndone(id) {
+  const o = ORDERS.filter(x => x.id === id)[0];
+  if (!o) return;
+  if (!ordIsDone(o)) { toast('아직 완료 전인 접수예요.'); return; }
+  const back = (ORD_STATUS.indexOf(o.preDone) >= 0 && o.preDone !== ORD_LABEL_DONE) ? o.preDone : '진행중';
+  ordApplyStatus(o, back);
+  saveOrders();
+  renderOrders();
+  toast('완료를 취소하고 “' + back + '”로 되돌렸어요.');
+}
+
 function ordCard(o) {
   const del = ORD.del === o.id;
   const phone = String(o.phone || '').replace(/[^0-9+]/g, '');
   const st = ORD_STATUS.indexOf(o.status) < 0 ? '접수' : o.status;
+  const done = st === ORD_LABEL_DONE;
+  const doneTxt = done ? (ordDoneTxt(o) || ordDateTxt(o.dueDate) || ordDateTxt(o.inDate)) : '';
   const money = [];
   if (toNum(o.amount) > 0) money.push(won(o.amount));
   if (toNum(o.deposit) > 0) money.push('선금 ' + won(o.deposit));
-  return `<article class="ord" data-ord="${esc(o.id)}" data-st="${esc(st)}">
+  return `<article class="ord${done ? ' is-done' : ''}" data-ord="${esc(o.id)}" data-st="${esc(st)}">
     <div class="ord-head">
       <span class="ordkind" data-k="${esc(o.kind || '주문')}">${esc(o.kind || '주문')}</span>
       <b class="ord-cust">${esc(o.name || '(고객명 없음)')}${o.phone ? ' · ' + esc(o.phone) : ''}</b>
@@ -2131,8 +2254,12 @@ function ordCard(o) {
     </div>
     <p class="ord-item">${esc(o.item || '')}</p>
     <p class="ord-meta">접수 ${esc(ordDateTxt(o.inDate))}${o.dueDate ? ' · 예정 ' + esc(ordDateTxt(o.dueDate)) : ''}${money.length ? ' · ' + esc(money.join(' · ')) : ''} · <span class="paytag" data-p="${esc(ordPayLabel(o))}">${esc(ordPayLabel(o))}</span></p>
+    ${done && doneTxt ? `<p class="ord-done">✅ 완료 ${esc(doneTxt)}</p>` : ''}
     ${photoStripHTML(getPhotos(o), 'ord', o.id)}
-    <div class="gh-btns">
+    <div class="gh-btns hasdone">
+      ${done
+        ? `<button class="btn undone" type="button" data-act="ord-undone" data-id="${esc(o.id)}" title="완료를 취소하고 이전 상태로 돌립니다">↩ 되돌리기</button>`
+        : `<button class="btn doneok" type="button" data-act="ord-done" data-id="${esc(o.id)}" title="완료 처리하고 완료 리스트에 저장합니다">✅ 완료 처리</button>`}
       ${phone ? `<a class="btn" href="tel:${esc(phone)}">전화</a>` : ''}
       ${editBtn('ord', o.id)}
       <button class="btn" type="button" data-act="ord-copy" data-id="${esc(o.id)}">복사</button>
@@ -2144,29 +2271,70 @@ function ordCard(o) {
   </article>`;
 }
 
+// 완료 리스트: 완료된 주문·수리만 모아서 보여 주는 목록
+function renderOrdDoneList(doneN) {
+  const box = $('#ordDoneBox');
+  const wrap = $('#ordDoneList');
+  if (!box || !wrap) return;
+  const n = (typeof doneN === 'number') ? doneN : ORDERS.filter(o => o.status === ORD_LABEL_DONE).length;
+  const tot = $('#ordDoneTotal');
+  if (tot) tot.textContent = n + '건';
+  if (!n) {
+    box.hidden = true;
+    box.open = false;
+    wrap.innerHTML = '';
+    return;
+  }
+  box.hidden = false;
+  const done = ORDERS.filter(o => o.status === ORD_LABEL_DONE).sort((a, b) => {
+    const ma = ordDoneMs(a) || (Number(a.at) || 0);
+    const mb = ordDoneMs(b) || (Number(b.at) || 0);
+    return mb - ma;
+  });
+  wrap.innerHTML = done.map(o => {
+    const when = ordDoneTxt(o) || ordDateTxt(o.dueDate) || ordDateTxt(o.inDate);
+    return `<div class="donerow" data-ord="${esc(o.id)}">
+      <span class="dr-date">${esc(when || '—')}</span>
+      <span class="ordkind" data-k="${esc(o.kind || '주문')}">${esc(o.kind || '주문')}</span>
+      <b class="dr-cust">${esc(o.name || '(고객명 없음)')}</b>
+      ${toNum(o.amount) > 0 ? `<span class="dr-amt">${esc(won(o.amount))}</span>` : ''}
+      <span class="dr-item">${esc(o.item || '')}</span>
+      <button class="dr-undo" type="button" data-act="ord-undone" data-id="${esc(o.id)}" title="미완료로 되돌립니다">↩ 되돌리기</button>
+    </div>`;
+  }).join('');
+}
+
 function renderOrders() {
   const list = $('#ordList');
   if (!list) return;
-  const openN = ORDERS.filter(o => o.status !== '출고완료').length;
+  const openN = ORDERS.filter(o => o.status !== ORD_LABEL_DONE).length;
+  const doneN = ORDERS.length - openN;
   const cnt = $('#ordCount');
-  if (cnt) cnt.textContent = ORDERS.length ? (ORDERS.length + '건 · 미완료 ' + openN) : '';
+  if (cnt) cnt.textContent = ORDERS.length ? (ORDERS.length + '건 · 미완료 ' + openN + (doneN ? ' · 완료 ' + doneN : '')) : '';
   const lc = $('#ordListCount');
   if (lc) lc.textContent = ORDERS.length ? ORDERS.length + '건' : '';
   $$('[data-ordf]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ordf === ORD.filter ? 'true' : 'false'));
   const openEl = $('#ordOpenN');
   if (openEl) openEl.textContent = openN ? String(openN) : '';
+  const doneEl = $('#ordDoneN');
+  if (doneEl) doneEl.textContent = doneN ? String(doneN) : '';
+  renderOrdDoneList(doneN);
   const shown = ordFiltered();
   if (!shown.length) {
-    list.innerHTML = '<p class="empty">' + (ORDERS.length ? '조건에 맞는 접수가 없습니다.' : '아직 접수된 주문·수리가 없습니다. 위에서 접수해 보세요.') + '</p>';
+    const empty = ORDERS.length
+      ? (ORD.filter === 'done' ? '완료 처리한 주문·수리가 아직 없습니다. 카드의 ✅ 완료 처리를 누르면 여기에 모입니다.' : '조건에 맞는 접수가 없습니다.')
+      : '아직 접수된 주문·수리가 없습니다. 위에서 접수해 보세요.';
+    list.innerHTML = '<p class="empty">' + empty + '</p>';
     return;
   }
   let html = '', last = '';
   shown.forEach(o => {
-    if (o.inDate !== last) {
-      last = o.inDate;
-      const dayRecs = shown.filter(x => x.inDate === o.inDate);
-      const openDay = dayRecs.filter(x => x.status !== '출고완료').length;
-      html += `<p class="ord-day"><b>${esc(ghDateLabel(o.inDate))} <i>${esc(ghDayName(o.inDate))}</i></b><em>${dayRecs.length}건${openDay ? ' · 미완료 ' + openDay : ' · 모두 완료'}</em></p>`;
+    const gk = (ORD.filter === 'done' ? ordDoneDay(o) : '') || o.inDate;   // 완료 보기에서는 완료한 날로 묶는다
+    if (gk !== last) {
+      last = gk;
+      const dayRecs = shown.filter(x => (((ORD.filter === 'done' ? ordDoneDay(x) : '') || x.inDate) === gk));
+      const openDay = dayRecs.filter(x => x.status !== ORD_LABEL_DONE).length;
+      html += `<p class="ord-day"><b>${esc(ghDateLabel(gk))} <i>${esc(ghDayName(gk))}</i></b><em>${dayRecs.length}건${openDay ? ' · 미완료 ' + openDay : ' · 모두 완료'}</em></p>`;
     }
     html += ordCard(o);
   });
@@ -2358,10 +2526,10 @@ function ordNext(id) {
   const o = ORDERS.filter(x => x.id === id)[0];
   if (!o) return;
   const i = ORD_STATUS.indexOf(o.status);
-  o.status = ORD_STATUS[(i < 0 ? 0 : (i + 1)) % ORD_STATUS.length];
+  ordApplyStatus(o, ORD_STATUS[(i < 0 ? 0 : (i + 1)) % ORD_STATUS.length]);
   saveOrders();
   renderOrders();
-  toast(o.status === '출고완료' ? '출고완료로 바꿨어요.' : '진행 상태를 “' + o.status + '”로 바꿨어요.');
+  toast(o.status === ORD_LABEL_DONE ? '출고완료로 바꿨어요 · 완료 리스트에 저장했습니다.' : '진행 상태를 “' + o.status + '”로 바꿨어요.');
 }
 
 function ordCopyText(o) {
@@ -2584,8 +2752,13 @@ function viewSangdam() {
       <button class="gh-chip" type="button" data-ordf="주문" aria-pressed="${ORD.filter === '주문' ? 'true' : 'false'}">주문</button>
       <button class="gh-chip" type="button" data-ordf="수리" aria-pressed="${ORD.filter === '수리' ? 'true' : 'false'}">수리</button>
       <button class="gh-chip" type="button" data-ordf="open" aria-pressed="${ORD.filter === 'open' ? 'true' : 'false'}">미완료만 <span class="chipn" id="ordOpenN"></span></button>
+      <button class="gh-chip" type="button" data-ordf="done" aria-pressed="${ORD.filter === 'done' ? 'true' : 'false'}">✅ 완료 <span class="chipn" id="ordDoneN"></span></button>
     </div>
     <div class="ordlist" id="ordList"></div>
+    <details class="donebox" id="ordDoneBox" hidden>
+      <summary>✅ 완료 리스트<span class="donem" id="ordDoneTotal">0건</span></summary>
+      <div class="donelist" id="ordDoneList"></div>
+    </details>
   </section>
 
   <section class="block">
@@ -3345,7 +3518,7 @@ function ordEditSave(f) {
   o.amount = toNum(v('amount'));
   o.deposit = toNum(v('deposit'));
   o.pay = ORD_PAYS.indexOf(v('pay')) >= 0 ? v('pay') : (o.pay || '카드');
-  o.status = ORD_STATUS.indexOf(v('status')) >= 0 ? v('status') : (o.status || '접수');
+  ordApplyStatus(o, ORD_STATUS.indexOf(v('status')) >= 0 ? v('status') : (o.status || '접수'));
   if (EDITP.kind === 'ord' && EDITP.id === o.id) setPhotos(o, EDITP.photos);
   EDITP.kind = ''; EDITP.id = ''; EDITP.photos = [];
   saveOrders();
@@ -5352,6 +5525,8 @@ panelBody.addEventListener('click', e => {
     }
     if (a === 'backup-open') { bkOpen(); return; }
     if (a === 'ord-next') { ordNext(act.dataset.id); return; }
+    if (a === 'ord-done') { ordDone(act.dataset.id); return; }
+    if (a === 'ord-undone') { ordUndone(act.dataset.id); return; }
     if (a === 'ord-copy') {
       const o = ORDERS.filter(x => x.id === act.dataset.id)[0];
       if (o) copyText(ordCopyText(o));
@@ -5844,11 +6019,11 @@ function csvGamjeongPack() {
 }
 
 function csvOrderPack() {
-  const rows = [['구분', '접수일', '예정/완료일', '고객명', '연락처', '품목·요청', '금액(원)', '선금(원)', '결제방법', '상태', '사진']];
+  const rows = [['구분', '접수일', '예정/완료일', '고객명', '연락처', '품목·요청', '금액(원)', '선금(원)', '결제방법', '상태', '완료일', '사진']];
   const list = ORDERS.slice().sort((a, b) => (Number(b.at) || 0) - (Number(a.at) || 0));
   list.forEach(o => {
     rows.push([o.kind || '주문', o.inDate || '', o.dueDate || '', o.name || '', o.phone || '', o.item || '',
-               toNum(o.amount), toNum(o.deposit), ordPayLabel(o), o.status || '접수', photoCount(o) ? '있음 (' + photoCount(o) + '장)' : '']);
+               toNum(o.amount), toNum(o.deposit), ordPayLabel(o), o.status || '접수', ordDoneDay(o), photoCount(o) ? '있음 (' + photoCount(o) + '장)' : '']);
   });
   return { rows: rows, count: list.length, label: '주문·수리', name: '한국금거래소제천점_주문수리_' + todayKey() + '.csv' };
 }
